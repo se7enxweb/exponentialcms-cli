@@ -85,7 +85,7 @@ def name_of(ctx: Ctx, item: JSON) -> str:
     out = ctx.out
     text = slug(item)
     if is_container(ctx, item):
-        text = out.style(text, "bold", "bright_blue") + (out.style("/", "bright_blue") if not out.color else "")
+        text = out.style(text, "bold", "bright_blue") + ("/" if out.tty and not out.color else "")
     if is_hidden(item):
         text = out.style(text, "dim")
     return text

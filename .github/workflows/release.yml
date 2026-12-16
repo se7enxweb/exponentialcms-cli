@@ -40,36 +40,59 @@ jobs:
       - run: pip install build==1.2.2 twine==6.0.1
       - run: python -m build
       - run: twine check dist/*
-      - run: python scripts/build_zipapp.py dist/*.whl dist
       - run: python scripts/homebrew_formula.py dist/*.tar.gz dist/*.whl > dist/exponentialcms-cli.rb
-      - run: cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: dist
+          name: dist-python
           path: dist/
 
-  check:
+  # Each zipapp is built and tried on its own platform
+  zipapp:
     needs: build
     strategy:
-      fail-fast: false
       matrix:
         include:
-          - {os: ubuntu-latest, file: exp-linux-x86_64.pyz}
-          - {os: macos-latest, file: exp-macos-arm64.pyz}
-          - {os: windows-latest, file: exp-windows-amd64.pyz}
+          - {os: ubuntu-latest, name: linux-x86_64}
+          - {os: ubuntu-24.04-arm, name: linux-aarch64}
+          - {os: macos-latest, name: macos-arm64}
+          - {os: macos-15-intel, name: macos-x86_64}
+          - {os: windows-latest, name: windows-amd64}
     runs-on: ${{ matrix.os }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - uses: actions/download-artifact@v4
         with:
-          name: dist
+          name: dist-python
+          path: dist
       - shell: bash
         run: |
-          python ${{ matrix.file }} --version
-          pip install exponentialcms_cli-*.whl
-          exp --version
+          python scripts/build_zipapp.py dist/*.whl zipapps ${{ matrix.name }}
+          python zipapps/exp-${{ matrix.name }}.pyz --version
+          pip install dist/*.whl && exp --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.name }}
+          path: zipapps/
+
+  check:
+    needs: zipapp
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+      - run: cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS && ls -la
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
 
   github-release:
     needs: check

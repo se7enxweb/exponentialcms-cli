@@ -19,7 +19,17 @@ from exponentialcms_client import ApiClient, ClassesApi, Configuration, ContentA
 
 from exponentialcms_cli import __version__, secrets
 from exponentialcms_cli.config import JSON, Profile
-from exponentialcms_cli.errors import AUTH, CONFLICT, FAILURE, NETWORK, UNSUPPORTED, USAGE, CLIError, NotFound
+from exponentialcms_cli.errors import (
+    AUTH,
+    CONFLICT,
+    FAILURE,
+    NETWORK,
+    UNSUPPORTED,
+    USAGE,
+    CLIError,
+    CredentialRefused,
+    NotFound,
+)
 
 USER_AGENT = f"exponentialcms-cli/{__version__}"
 PAGE = 100
@@ -140,6 +150,8 @@ class Site:
         detail = detail or f"HTTP {status}"
         if status == 404:
             raise NotFound(detail)
+        if status == 401 and self.signed_in:
+            raise CredentialRefused(f"the site refused the credential: {detail}", "sign in again: `exp auth login`")
         if status in (401, 403):
             hint = None if self.signed_in else "sign in: `exp auth login`"
             raise CLIError(detail, AUTH, hint)
@@ -148,7 +160,8 @@ class Site:
         if status == 400:
             raise CLIError(detail, USAGE)
         if status == 429:
-            raise CLIError(f"rate limited: {detail}", NETWORK)
+            raise CLIError(f"the site's rate limit or request shield refused the request ({detail})", NETWORK,
+                           "wait a minute, or sign in for a budget of your own")  # fmt: skip
         raise CLIError(f"the site answered {status}: {detail}", NETWORK)
 
     def version(self) -> JSON:
@@ -318,6 +331,8 @@ class Site:
     def current_user(self) -> JSON:
         try:
             data = self.graphql("{ currentUser { id login name anonymous signedInBy } }")
+        except CredentialRefused:
+            raise
         except CLIError as exc:
             if exc.code in (AUTH, UNSUPPORTED, 3):
                 return {"anonymous": not self.signed_in, "login": None, "unknown": True}

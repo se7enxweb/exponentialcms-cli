@@ -13,7 +13,7 @@ from typing import Optional
 from exponentialcms_cli import __version__, secrets
 from exponentialcms_cli.config import Profile
 from exponentialcms_cli.context import Ctx
-from exponentialcms_cli.errors import AUTH, USAGE, CLIError, NotFound
+from exponentialcms_cli.errors import AUTH, USAGE, CLIError, CredentialRefused, NotFound
 from exponentialcms_cli.output import table
 from exponentialcms_cli.spec import GROUPS, Arg, Command, Opt, find_command, register, visible_commands
 
@@ -193,7 +193,11 @@ def cmd_auth_login(ctx: Ctx, ns: argparse.Namespace) -> int:
             ctx.config.save()
     where = secrets.put(profile.name, cred)
     ctx.reset()
-    user = ctx.site.current_user()
+    try:
+        user = ctx.site.current_user()
+    except CredentialRefused:
+        secrets.delete(profile.name)
+        raise CLIError("the site refused the credential; it was not kept", AUTH) from None
     if user.get("anonymous") and not user.get("unknown"):
         secrets.delete(profile.name)
         raise CLIError("the site does not accept the credential (still anonymous); it was not kept", AUTH)
@@ -394,9 +398,20 @@ register(Command("unalias", "remove aliases", "shell", args=[Arg("names", "the a
 # -- shells -----------------------------------------------------------------------------------------------------
 
 
+def _lf(ctx: Ctx) -> None:
+    """Shell scripts keep LF line ends on Windows too (Git Bash, MSYS2, WSL read them)."""
+    reconfigure = getattr(ctx.out.stream, "reconfigure", None)
+    if reconfigure is not None:
+        try:
+            reconfigure(newline="\n")
+        except (ValueError, OSError):
+            pass
+
+
 def cmd_completion(ctx: Ctx, ns: argparse.Namespace) -> int:
     from exponentialcms_cli.shellscripts import completion_script
 
+    _lf(ctx)
     ctx.out.write(completion_script(ns.shell))
     return 0
 
@@ -404,6 +419,7 @@ def cmd_completion(ctx: Ctx, ns: argparse.Namespace) -> int:
 def cmd_init(ctx: Ctx, ns: argparse.Namespace) -> int:
     from exponentialcms_cli.shellscripts import init_script
 
+    _lf(ctx)
     ctx.out.write(init_script(ns.shell, completion=not ns.no_completion, keys=ns.keys))
     return 0
 

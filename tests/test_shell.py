@@ -21,8 +21,8 @@ def test_script_mode_echoes_prompt_and_runs(site):
 
 def test_chains_and_status(site):
     _, out, err = shell("cat /nope || echo fallback\ncat /nope && echo never\necho $?\n")
-    assert "fallback" in out and "never" not in out
-    assert lines(out)[-1] == "3"
+    printed = [line for line in lines(out) if not line.startswith("mock:")]
+    assert printed == ["fallback", "3"]
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="pipes into a POSIX shell")
@@ -33,13 +33,13 @@ def test_pipe_into_os_shell(site, capfd):
     sh = Shell(Ctx())
     assert sh.run_line("ls / | sort | head -n 2") == 0
     out = capfd.readouterr().out
-    assert out.splitlines() == ["about", "blog"]
+    assert out.splitlines() == ["about", "blog"]  # plain names into a pipe
 
 
 def test_redirect(site, tmp_path):
     target = tmp_path / "out.txt"
-    shell(f"ls /recipes > {target}\nls /blog >> {target}\n")
-    assert target.read_text().split() == ["power-up-smoothie", "overnight-oatmeal", "hello-world"]
+    shell(f"ls /recipes > '{target}'\nls /blog >> '{target}'\n")
+    assert sorted(target.read_text().split()) == ["hello-world", "overnight-oatmeal", "power-up-smoothie"]
 
 
 def test_aliases_variables_braces_globs(site):

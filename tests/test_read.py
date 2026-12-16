@@ -46,8 +46,10 @@ def test_ls_json_and_ndjson(site):
 def test_ls_glob(site):
     code, out, _ = run("ls", "/recipes/*smoothie*")
     assert code == 0 and lines(out) == ["/recipes/power-up-smoothie"]
-    _, out, _ = run("ls", "/**/*.jpg")
-    assert lines(out) == ["/media/images/sunset"]
+    _, out, _ = run("ls", "/**/*.jpg")  # the recipe has a JPEG image field too
+    assert sorted(lines(out)) == ["/media/images/sunset", "/recipes/power-up-smoothie"]
+    _, out, _ = run("ls", "/media/**/*.png")
+    assert lines(out) == ["/media/images/logo"]
     code, _, err = run("ls", "/nothing*")
     assert code == 3 and "no matches" in err
 
@@ -192,7 +194,7 @@ def test_classes(signed_in):
 def test_export(site, tmp_path):
     target = tmp_path / "r.csv"
     assert run("export", "-R", "-c", "ng_recipe", "-F", "csv", "-o", str(target), "/recipes")[0] == 0
-    rows = list(csv.DictReader(io.StringIO(target.read_text())))
+    rows = list(csv.DictReader(io.StringIO(target.read_text(encoding="utf-8"))))
     assert {r["name"] for r in rows} == {"Power-up Smoothie", "Overnight Oatmeal"}
     assert "Spinach" in [r for r in rows if r["name"] == "Power-up Smoothie"][0]["body"]
     _, out, _ = run("export", "-F", "md", "/recipes/power-up-smoothie")

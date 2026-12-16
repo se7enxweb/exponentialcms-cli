@@ -1,0 +1,1032 @@
+.TH EXP 1 "" "exponentialcms-cli 0.1.0" "User Commands"
+.SH NAME
+exp \- the content tree of an Exponential site as a shell
+.SH SYNOPSIS
+\fBexp\fR [\fB\-P\fR \fIPROFILE\fR] \fICOMMAND\fR [\fIoptions\fR] [\fIargs\fR]
+.br
+\fBexp shell\fR
+.br
+\fBpython \-m exponentialcms_cli\fR ...
+.SH DESCRIPTION
+exp reads the content of an Exponential site through its content REST API and treats the content tree like a file system: ls, cd, cat, tree, find, grep. It changes content through the GraphQL mutations of the same contract. `exp shell` is an interactive shell with completion of live content names; `exp completion` and `exp init` bring the same completion and helpers to bash, zsh, fish and sh.
+.SH GLOBAL OPTIONS
+.TP
+\fB\-P\fR, \fB\-\-profile\fR \fINAME\fR
+the site profile to use (default: `exp site use`)
+.TP
+\fB\-\-color\fR \fIWHEN\fR
+colors: auto (a terminal without NO_COLOR), always, never
+.TP
+\fB\-\-no\-pager\fR
+never page the output
+.TP
+\fB\-\-language\fR \fILANG\fR
+the translation to read (eng\-GB); default: the siteaccess languages
+.SH READING THE CONTENT TREE
+.SS ls
+\fBexp ls\fR [\fIoptions\fR] [\fIPATHS\fR...]
+.br
+list the content below a location
+.TP
+\fIPATHS\fR
+locations or globs (default: the current location)
+.TP
+\fB\-l\fR, \fB\-\-long\fR
+long format: flags, class, id, modified, name, title
+.TP
+\fB\-a\fR, \fB\-\-all\fR
+also hidden and invisible locations
+.TP
+\fB\-R\fR, \fB\-\-recursive\fR
+list containers below too
+.TP
+\fB\-d\fR, \fB\-\-directory\fR
+list the locations themselves, not what is below
+.TP
+\fB\-1\fR
+one name per line
+.TP
+\fB\-t\fR
+newest modified first
+.TP
+\fB\-r\fR, \fB\-\-reverse\fR
+reverse the order
+.TP
+\fB\-\-sort\fR \fIKEY\fR
+sort by
+.TP
+\fB\-c\fR, \fB\-\-class\fR \fICLASS\fR
+only this class (repeat for more)
+.TP
+\fB\-\-limit\fR \fIN\fR
+at most this many per location
+.TP
+\fB\-\-json\fR
+write JSON (the site's own shape; jq\-friendly)
+.TP
+\fB\-\-ndjson\fR
+write one JSON object per line
+.PP
+Examples:
+.RS
+.nf
+exp ls \-l /recipes
+.fi
+.RS
+the recipes, long format
+.RE
+.nf
+exp ls \-t \-\-limit 5 /blog
+.fi
+.RS
+the five newest posts
+.RE
+.nf
+exp ls '/media/**/*.jpg'
+.fi
+.RS
+every JPEG image below /media (quote globs in your own shell)
+.RE
+.nf
+exp ls \-\-json /recipes | jq \-r '.[].name'
+.fi
+.RS
+names through jq
+.RE
+.RE
+.SS cat
+\fBexp cat\fR [\fIoptions\fR] [\fIPATHS\fR...]
+.br
+print the fields of content, rich text rendered for the terminal
+.TP
+\fIPATHS\fR
+locations or globs (default: the current location)
+.TP
+\fB\-f\fR, \fB\-\-field\fR \fIFIELD\fR
+only this field (repeat for more); with \-\-raw and one field: the bare value
+.TP
+\fB\-\-raw\fR
+values as the site sends them: rich text as HTML, the rest as JSON
+.TP
+\fB\-\-json\fR
+write JSON (the site's own shape; jq\-friendly)
+.TP
+\fB\-\-ndjson\fR
+write one JSON object per line
+.PP
+Examples:
+.RS
+.nf
+exp cat /recipes/power\-up\-smoothie
+.fi
+.nf
+exp cat \-f title \-f body /about
+.fi
+.RS
+two fields
+.RE
+.nf
+exp cat \-\-raw \-f body /about > body.html
+.fi
+.RS
+the HTML of one field
+.RE
+.RE
+.SS show
+\fBexp show\fR [\fIoptions\fR] [\fIPATHS\fR...]
+.br
+like cat, with the metadata first: class, ids, path, address, dates, languages
+.TP
+\fIPATHS\fR
+locations or globs (default: the current location)
+.TP
+\fB\-f\fR, \fB\-\-field\fR \fIFIELD\fR
+only this field (repeat for more); with \-\-raw and one field: the bare value
+.TP
+\fB\-\-raw\fR
+values as the site sends them: rich text as HTML, the rest as JSON
+.TP
+\fB\-\-json\fR
+write JSON (the site's own shape; jq\-friendly)
+.TP
+\fB\-\-ndjson\fR
+write one JSON object per line
+.SS tree
+\fBexp tree\fR [\fIoptions\fR] [\fIPATH\fR]
+.br
+draw the tree below a location
+.TP
+\fIPATH\fR
+where to start (default: the current location)
+.TP
+\fB\-L\fR, \fB\-\-level\fR \fIN\fR
+how deep (default 2)
+.TP
+\fB\-a\fR, \fB\-\-all\fR
+also hidden locations
+.TP
+\fB\-n\fR, \fB\-\-names\fR
+show each title
+.TP
+\fB\-i\fR, \fB\-\-ids\fR
+show each @id
+.TP
+\fB\-c\fR, \fB\-\-class\fR \fICLASS\fR
+only this class (containers are kept to reach it)
+.TP
+\fB\-\-json\fR
+the tree as nested JSON
+.PP
+Examples:
+.RS
+.nf
+exp tree \-L 3 /recipes
+.fi
+.nf
+exp tree \-\-json \-L 2 / | jq .
+.fi
+.RE
+.SS find
+\fBexp find\fR [\fIoptions\fR] [\fIPATH\fR]
+.br
+search the tree below a location by class, name, date and field values
+.TP
+\fIPATH\fR
+where to start (default: the current location)
+.TP
+\fB\-c\fR, \fB\-\-class\fR \fICLASS\fR
+of this class (repeat for more)
+.TP
+\fB\-\-name\fR \fIGLOB\fR
+the slug matches this glob (repeat: any)
+.TP
+\fB\-\-title\fR \fIGLOB\fR
+the title matches this glob, case ignored
+.TP
+\fB\-\-field\fR \fITEST\fR
+a field test: name=value, name!=value, name~regex, name? (repeat: all)
+.TP
+\fB\-\-published\-after\fR \fIWHEN\fR
+published at or after (2026\-01\-31, 7d, 12h)
+.TP
+\fB\-\-published\-before\fR \fIWHEN\fR
+published before
+.TP
+\fB\-\-modified\-after\fR, \fB\-\-newer\fR \fIWHEN\fR
+modified at or after
+.TP
+\fB\-\-modified\-before\fR \fIWHEN\fR
+modified before
+.TP
+\fB\-\-maxdepth\fR \fIN\fR
+at most this deep (default 10)
+.TP
+\fB\-\-mindepth\fR \fIN\fR
+at least this deep (default 1)
+.TP
+\fB\-\-limit\fR \fIN\fR
+stop after this many
+.TP
+\fB\-a\fR, \fB\-\-all\fR
+also hidden locations
+.TP
+\fB\-l\fR, \fB\-\-long\fR
+long format
+.TP
+\fB\-0\fR, \fB\-\-print0\fR
+end each path with NUL (for xargs \-0)
+.TP
+\fB\-\-json\fR
+write JSON (the site's own shape; jq\-friendly)
+.TP
+\fB\-\-ndjson\fR
+write one JSON object per line
+.PP
+Examples:
+.RS
+.nf
+exp find /recipes \-c ng_recipe \-\-newer 30d
+.fi
+.RS
+recipes changed in the last 30 days
+.RE
+.nf
+exp find / \-\-name '*smoothie*'
+.fi
+.nf
+exp find /blog \-\-field 'author~^Jane' \-l
+.fi
+.nf
+exp find / \-c image \-\-ndjson | jq \-r .url
+.fi
+.RE
+.SS grep
+\fBexp grep\fR [\fIoptions\fR] \fITEXT\fR [\fIPATH\fR]
+.br
+full\-text search with the site's search engine (exit 1 when nothing is found)
+.TP
+\fITEXT\fR
+the words to search for
+.TP
+\fIPATH\fR
+only below this location
+.TP
+\fB\-c\fR, \fB\-\-class\fR \fICLASS\fR
+only this class (repeat for more)
+.TP
+\fB\-l\fR, \fB\-\-files\-with\-matches\fR
+only the paths
+.TP
+\fB\-\-limit\fR \fIN\fR
+at most this many (default 50)
+.TP
+\fB\-\-json\fR
+write JSON (the site's own shape; jq\-friendly)
+.TP
+\fB\-\-ndjson\fR
+write one JSON object per line
+.PP
+Examples:
+.RS
+.nf
+exp grep smoothie
+.fi
+.nf
+exp grep \-l 'protein' /recipes | xargs \-n1 exp cat \-f title
+.fi
+.RE
+.SS resolve
+\fBexp resolve\fR [\fIoptions\fR] \fITARGETS\fR...
+.br
+turn a URL alias, an address or @id into a location, and back
+.TP
+\fITARGETS\fR
+URL alias path, https:// address of the site, @id, ~name
+.TP
+\fB\-\-json\fR
+write JSON (the site's own shape; jq\-friendly)
+.TP
+\fB\-\-ndjson\fR
+write one JSON object per line
+.PP
+Examples:
+.RS
+.nf
+exp resolve /recipes/power\-up\-smoothie
+.fi
+.RS
+@170 /recipes/power\-up\-smoothie https://... ng_recipe ...
+.RE
+.nf
+exp resolve @170 \-\-json | jq \-r .url
+.fi
+.nf
+exp resolve https://demo.exponential.earth/recipes
+.fi
+.RE
+.SS open
+\fBexp open\fR [\fIoptions\fR] [\fIPATH\fR]
+.br
+open a location in the web browser
+.TP
+\fIPATH\fR
+the location (default: the current one)
+.TP
+\fB\-\-print\fR
+print the address instead
+.TP
+\fB\-\-api\fR
+the API address of the location instead of the page
+.SS classes
+\fBexp classes\fR [\fIoptions\fR] [\fIIDENTIFIER\fR]
+.br
+the content classes of the site, or the fields of one (signed in, where the site says so)
+.TP
+\fIIDENTIFIER\fR
+a class to describe
+.TP
+\fB\-\-json\fR
+write JSON (the site's own shape; jq\-friendly)
+.TP
+\fB\-\-ndjson\fR
+write one JSON object per line
+.PP
+Examples:
+.RS
+.nf
+exp classes
+.fi
+.nf
+exp classes ng_recipe
+.fi
+.RS
+its fields and datatypes
+.RE
+.RE
+.SS export
+\fBexp export\fR [\fIoptions\fR] [\fIPATH\fR]
+.br
+write content as JSON, NDJSON, CSV or Markdown
+.TP
+\fIPATH\fR
+the location (default: the current one)
+.TP
+\fB\-F\fR, \fB\-\-format\fR \fIFORMAT\fR
+json (default), ndjson, csv, md
+.TP
+\fB\-R\fR, \fB\-\-recursive\fR
+the location and everything below it
+.TP
+\fB\-\-below\fR
+only what is directly below the location
+.TP
+\fB\-\-maxdepth\fR \fIN\fR
+with \-R: at most this deep (default 10)
+.TP
+\fB\-c\fR, \fB\-\-class\fR \fICLASS\fR
+only this class (repeat for more)
+.TP
+\fB\-\-fields\fR \fILIST\fR
+csv/md: these fields, comma separated (default: all)
+.TP
+\fB\-o\fR, \fB\-\-output\fR \fIFILE\fR
+write to this file instead of standard output
+.PP
+Examples:
+.RS
+.nf
+exp export \-R \-c ng_recipe \-F csv \-o recipes.csv /recipes
+.fi
+.nf
+exp export \-F md /about > about.md
+.fi
+.nf
+exp export \-R \-F ndjson / | jq \-c '{id, name}'
+.fi
+.RE
+.SH MOVING AROUND
+.SS cd
+\fBexp cd\fR [\fIoptions\fR] [\fIPATH\fR]
+.br
+change the current location (kept per profile)
+.TP
+\fIPATH\fR
+where to go: a path, @id, ~, ~name, \- (default: ~, the root)
+.TP
+\fB\-v\fR, \fB\-\-verbose\fR
+print the new location
+.PP
+Examples:
+.RS
+.nf
+exp cd /recipes
+.fi
+.nf
+exp cd ..
+.fi
+.RS
+up one level
+.RE
+.nf
+exp cd \-
+.fi
+.RS
+back to the previous location
+.RE
+.nf
+exp cd @170
+.fi
+.RS
+the location with id 170
+.RE
+.RE
+.SS pwd
+\fBexp pwd\fR [\fIoptions\fR]
+.br
+print the current location
+.TP
+\fB\-i\fR, \fB\-\-id\fR
+print it as @<location id>
+.SS pushd
+\fBexp pushd\fR [\fIPATH\fR]
+.br
+go to a location and remember the current one on the stack
+.TP
+\fIPATH\fR
+where to go (none: swap with the top of the stack)
+.SS popd
+\fBexp popd\fR
+.br
+go back to the location on top of the stack
+.SS dirs
+\fBexp dirs\fR [\fIoptions\fR]
+.br
+show the location stack
+.TP
+\fB\-v\fR, \fB\-\-verbose\fR
+one per line, numbered
+.SS hash
+\fBexp hash\fR [\fIoptions\fR] [\fIASSIGNMENTS\fR...]
+.br
+named locations, as zsh's `hash \-d`: ~name in any path
+.TP
+\fIASSIGNMENTS\fR
+name=path to set, name to show (none: list them)
+.TP
+\fB\-d\fR
+named locations (the only kind; accepted for zsh habits)
+.TP
+\fB\-r\fR, \fB\-\-remove\fR \fINAME\fR
+forget a name
+.PP
+Examples:
+.RS
+.nf
+exp hash \-d rec=/recipes
+.fi
+.RS
+then: exp ls ~rec, exp cd ~rec/power\-up\-smoothie
+.RE
+.nf
+exp hash \-d
+.fi
+.RS
+list the names
+.RE
+.RE
+.SH CHANGING CONTENT (SIGNED IN, WRITE SCOPE)
+.SS create
+\fBexp create\fR [\fIoptions\fR] \fIPARENT\fR \fICLASS_IDENTIFIER\fR
+.br
+create content below a location
+.TP
+\fIPARENT\fR
+the location to create it below
+.TP
+\fICLASS_IDENTIFIER\fR
+its content class
+.TP
+\fB\-f\fR, \fB\-\-field\fR \fIFIELD\fR
+identifier=value; identifier=@file reads a file, @\- standard input (repeat)
+.TP
+\fB\-\-html\fR \fIFIELD\fR
+this rich text field's value is HTML (p, h1\-h6, strong, em, a, ul, ol, table ...)
+.TP
+\fB\-\-text\fR \fIFIELD\fR
+this rich text field's value is plain text (a paragraph per block)
+.TP
+\fB\-\-draft\fR
+write a draft, do not publish it (publish later with `exp publish`)
+.TP
+\fB\-\-json\fR
+write the mutation's answer as JSON
+.TP
+\fB\-\-remote\-id\fR \fIID\fR
+a remote id of your own (makes retries safe)
+.PP
+Examples:
+.RS
+.nf
+exp create /blog ng_article \-f title='Ten minutes a day' \-f body=@post.html \-\-html body
+.fi
+.nf
+exp create . folder \-f name=Archive \-\-draft
+.fi
+.RS
+a draft; `exp publish` it later
+.RE
+.RE
+.SS edit
+\fBexp edit\fR [\fIoptions\fR] \fIPATH\fR
+.br
+change fields of content: from \-f, or in $EDITOR (a new version, published unless \-\-draft)
+.TP
+\fIPATH\fR
+the content
+.TP
+\fB\-f\fR, \fB\-\-field\fR \fIFIELD\fR
+identifier=value; identifier=@file reads a file, @\- standard input (repeat)
+.TP
+\fB\-\-html\fR \fIFIELD\fR
+this rich text field's value is HTML (p, h1\-h6, strong, em, a, ul, ol, table ...)
+.TP
+\fB\-\-text\fR \fIFIELD\fR
+this rich text field's value is plain text (a paragraph per block)
+.TP
+\fB\-\-draft\fR
+write a draft, do not publish it (publish later with `exp publish`)
+.TP
+\fB\-\-json\fR
+write the mutation's answer as JSON
+.PP
+Examples:
+.RS
+.nf
+exp edit /about
+.fi
+.RS
+opens $EDITOR with the text fields; publishes what you change
+.RE
+.nf
+exp edit /about \-f title='About us' \-\-draft
+.fi
+.RS
+a draft with a new title
+.RE
+.RE
+.SS publish
+\fBexp publish\fR [\fIoptions\fR] \fIPATH\fR
+.br
+publish a draft version
+.TP
+\fIPATH\fR
+the content
+.TP
+\fB\-\-version\fR \fIN\fR
+the draft's version number (as `create \-\-draft`/`edit \-\-draft` print it)
+.TP
+\fB\-\-expected\fR \fIN\fR
+refuse (exit 7) when another version than this one was published meanwhile
+.TP
+\fB\-\-json\fR
+write the mutation's answer as JSON
+.PP
+Examples:
+.RS
+.nf
+exp publish /about \-\-version 7
+.fi
+.nf
+exp publish /about \-\-version 7 \-\-expected 6
+.fi
+.RE
+.SS discard
+\fBexp discard\fR [\fIoptions\fR] \fIPATH\fR
+.br
+delete a draft version (the site must allow draft editing)
+.TP
+\fIPATH\fR
+the content
+.TP
+\fB\-\-version\fR \fIN\fR
+the draft's version number
+.TP
+\fB\-\-json\fR
+write the mutation's answer as JSON
+.SS upload
+\fBexp upload\fR [\fIoptions\fR] \fIFILE\fR [\fIPARENT\fR]
+.br
+upload an image (or another file class) below a location
+.TP
+\fIFILE\fR
+the file (with \-\-from\-url: an address on a host the site allows)
+.TP
+\fIPARENT\fR
+the location to create it below (default: the current one)
+.TP
+\fB\-\-name\fR \fINAME\fR
+its name (default: the file name)
+.TP
+\fB\-\-alt\fR \fITEXT\fR
+the alternative text of the image
+.TP
+\fB\-\-class\fR \fICLASS\fR
+the content class (default: image)
+.TP
+\fB\-\-field\fR \fIFIELD\fR
+the file field of that class (default: image)
+.TP
+\fB\-\-from\-url\fR
+FILE is an address the site fetches itself (UploadFromUrlHostList)
+.TP
+\fB\-\-draft\fR
+do not publish it
+.TP
+\fB\-\-json\fR
+write the mutation's answer as JSON
+.PP
+Examples:
+.RS
+.nf
+exp upload photo.jpg /media/images \-\-alt 'A smoothie'
+.fi
+.RE
+.SS mv
+\fBexp mv\fR [\fIoptions\fR] \fIPATH\fR \fINEW_PARENT\fR
+.br
+move content to another parent
+.TP
+\fIPATH\fR
+the location to move
+.TP
+\fINEW_PARENT\fR
+the new parent
+.TP
+\fB\-\-json\fR
+write the mutation's answer as JSON
+.SS rm
+\fBexp rm\fR [\fIoptions\fR] \fIPATHS\fR...
+.br
+move content to the trash (asks first; \-\-yes in scripts)
+.TP
+\fIPATHS\fR
+the locations
+.TP
+\fB\-y\fR, \fB\-\-yes\fR
+do not ask
+.TP
+\fB\-\-every\-location\fR
+remove the object with all its locations, not this location only
+.TP
+\fB\-\-no\-trash\fR
+delete for good instead of moving to the trash
+.TP
+\fB\-\-json\fR
+write the mutation's answer as JSON
+.SS hide
+\fBexp hide\fR [\fIoptions\fR] \fIPATHS\fR...
+.br
+hide locations (and what is below them)
+.TP
+\fIPATHS\fR
+the locations
+.TP
+\fB\-\-json\fR
+write the mutation's answer as JSON
+.SS reveal
+\fBexp reveal\fR [\fIoptions\fR] \fIPATHS\fR...
+.br
+show hidden locations again
+.TP
+\fIPATHS\fR
+the locations
+.TP
+\fB\-\-json\fR
+write the mutation's answer as JSON
+.SS cp
+\fBexp cp\fR \fIPATH\fR \fINEW_PARENT\fR
+.br
+copy content (not supported: no contract has a copy operation yet; exits 6)
+.TP
+\fIPATH\fR
+the location to copy
+.TP
+\fINEW_PARENT\fR
+where to
+.SH SITES, SIGN\-IN AND SETTINGS
+.SS site
+\fBexp site\fR
+.br
+site profiles: add, use, list, remove
+.SS site add
+\fBexp site add\fR [\fIoptions\fR] \fINAME\fR \fIURL\fR
+.br
+add a site profile (and check that the site answers)
+.TP
+\fINAME\fR
+a name of your choice
+.TP
+\fIURL\fR
+the address of the site
+.TP
+\fB\-\-siteaccess\fR \fINAME\fR
+the siteaccess to read (X\-Siteaccess)
+.TP
+\fB\-\-site\-language\fR \fILANG\fR
+the translation to read by default
+.TP
+\fB\-\-insecure\fR
+do not check the TLS certificate (development only)
+.TP
+\fB\-\-use\fR
+use it from now on
+.TP
+\fB\-\-force\fR
+replace a profile of that name
+.TP
+\fB\-\-no\-check\fR
+do not contact the site
+.PP
+Examples:
+.RS
+.nf
+exp site add demo https://demo.exponential.earth \-\-use
+.fi
+.RE
+.SS site use
+\fBexp site use\fR \fINAME\fR
+.br
+use this profile from now on
+.TP
+\fINAME\fR
+the profile
+.SS site list
+\fBexp site list\fR [\fIoptions\fR]
+.br
+list the profiles (* the one in use)
+.TP
+\fB\-\-json\fR
+as JSON
+.SS site remove
+\fBexp site remove\fR \fINAME\fR
+.br
+remove a profile and its credential
+.TP
+\fINAME\fR
+the profile
+.SS auth
+\fBexp auth\fR
+.br
+sign in and out: API key now, OAuth with PKCE in the browser
+.SS auth login
+\fBexp auth login\fR [\fIoptions\fR]
+.br
+sign in (default: ask for a personal API key)
+.TP
+\fB\-\-api\-key\fR \fIKEY\fR
+the key; \- reads it from standard input (default: ask)
+.TP
+\fB\-\-oauth\fR
+OAuth 2 in the browser, authorization code with PKCE, loopback redirect
+.TP
+\fB\-\-client\-id\fR \fIID\fR
+the OAuth application's client id (kept in the profile)
+.TP
+\fB\-\-port\fR \fIPORT\fR
+the loopback port (default: any free one)
+.TP
+\fB\-\-no\-browser\fR
+print the address instead of opening the browser
+.TP
+\fB\-\-device\fR
+the device flow (not offered yet: kernel G2)
+.PP
+Examples:
+.RS
+.nf
+exp auth login
+.fi
+.RS
+asks for the key, keeps it in the keyring
+.RE
+.nf
+printf %s "$KEY" | exp auth login \-\-api\-key \-
+.fi
+.RS
+from a secret store in a script
+.RE
+.nf
+exp auth login \-\-oauth \-\-client\-id exp\-cli \-\-port 8765
+.fi
+.RE
+.SS auth logout
+\fBexp auth logout\fR
+.br
+forget the credential of the profile
+.SS auth status
+\fBexp auth status\fR [\fIoptions\fR]
+.br
+who the profile signs in as (exit 4 when anonymous)
+.TP
+\fB\-\-json\fR
+as JSON
+.SS info
+\fBexp info\fR [\fIoptions\fR]
+.br
+the site, the signed\-in user and the current location
+.TP
+\fB\-\-json\fR
+as JSON
+.SS version
+\fBexp version\fR [\fIoptions\fR]
+.br
+the versions of exp, the client, Python and the site's kernel
+.TP
+\fB\-\-json\fR
+as JSON
+.TP
+\fB\-\-local\fR
+do not ask the site
+.SS capabilities
+\fBexp capabilities\fR [\fIoptions\fR]
+.br
+what the site's contract lets this CLI do (read, which writes)
+.TP
+\fB\-\-json\fR
+as JSON
+.SH SHELLS
+.SS alias
+\fBexp alias\fR [\fIDEFINITIONS\fR...]
+.br
+define or list aliases (in exp and in exp shell)
+.TP
+\fIDEFINITIONS\fR
+name='command words' (none: list)
+.PP
+Examples:
+.RS
+.nf
+exp alias ll='ls \-l'
+.fi
+.nf
+exp alias recent='find / \-\-newer 7d \-l'
+.fi
+.RE
+.SS unalias
+\fBexp unalias\fR \fINAMES\fR...
+.br
+remove aliases
+.TP
+\fINAMES\fR
+the aliases
+.SS completion
+\fBexp completion\fR \fISHELL\fR
+.br
+print the completion script of a shell
+.TP
+\fISHELL\fR
+bash (3.2 and later), zsh, fish; sh has no completion (see exp init sh)
+.PP
+Examples:
+.RS
+.nf
+exp completion bash > ~/.local/share/bash\-completion/completions/exp
+.fi
+.nf
+exp completion zsh > "${fpath[1]}/_exp"
+.fi
+.nf
+exp completion fish > ~/.config/fish/completions/exp.fish
+.fi
+.RE
+.SS init
+\fBexp init\fR [\fIoptions\fR] \fISHELL\fR
+.br
+print shell helpers for eval: expcd, a prompt segment, completion, optional keys
+.TP
+\fISHELL\fR
+bash, zsh, fish or sh (POSIX: dash, ksh, busybox)
+.TP
+\fB\-\-no\-completion\fR
+leave completion out
+.TP
+\fB\-\-keys\fR
+bind Alt\-E (insert a content path chosen in a list) where the shell can
+.PP
+Examples:
+.RS
+.nf
+eval "$(exp init zsh)"
+.fi
+.RS
+in ~/.zshrc; then: expcd /recipes, RPROMPT='$(exp_prompt)'
+.RE
+.nf
+eval "$(exp init bash)"
+.fi
+.RS
+in ~/.bashrc
+.RE
+.nf
+exp init fish | source
+.fi
+.RS
+in ~/.config/fish/config.fish
+.RE
+.nf
+eval "$(exp init sh)"
+.fi
+.RS
+in ~/.profile or $ENV (no completion: POSIX sh has none)
+.RE
+.RE
+.SS shell
+\fBexp shell\fR [\fIoptions\fR]
+.br
+the interactive shell: completion, history, globs, pipes, aliases, prompt
+.TP
+\fB\-c\fR, \fB\-\-command\fR \fILINE\fR
+run this line and leave
+.TP
+\fB\-\-script\fR \fIFILE\fR
+run the lines of this file (\- for standard input), echoing each
+.PP
+Examples:
+.RS
+.nf
+exp shell
+.fi
+.nf
+exp shell \-c 'cd /recipes && ls \-l | head'
+.fi
+.RE
+.SS help
+\fBexp help\fR [\fITOPIC\fR...]
+.br
+commands, a command's options and examples, topics
+.TP
+\fITOPIC\fR
+a command or a topic (paths, globs, exit\-codes, capabilities, environment)
+.SS man
+\fBexp man\fR
+.br
+print the manual page (roff): exp man | man \-l \-
+.SH PATHS
+.nf
+Paths name locations of the content tree:
+
+  /recipes/power\-up\-smoothie   by URL alias from the root of the siteaccess (/ is that root)
+  recipes, ./recipes, ..       relative to the current location (exp cd)
+  @170, @170/child             the location with id 170 (and on from there)
+  ~                            the root; ~name a named location (exp hash \-d name=/path)
+  \-                            the previous location (cd \-)
+  https://site/recipes         an address of the site, read as its URL alias
+
+A segment is the last part of an item's URL alias (its slug); an item without one is @<id>.
+.fi
+.SH GLOBS
+.nf
+Globs work on the content tree in every command that takes paths:
+
+  *  ?  [abc]     inside one segment, matched against the slug (and slug.ext for files and images)
+  **              any number of levels (at most 8; at most 5000 matches)
+  {a,b} {1..3}    brace expansion (in `exp shell`)
+
+  exp ls '/media/**/*.jpg'        quote globs in your own shell, so it does not expand them itself
+  exp cat /recipes/*smoothie*
+.fi
+.SH ENVIRONMENT
+.nf
+EXP_PROFILE       the profile to use          EXP_URL, EXP_SITEACCESS   a site without a profile
+EXP_TOKEN         a credential for one run (also EXPONENTIAL_API_KEY); never stored
+EXP_NO_KEYRING    keep credentials in the 0600 file, not the OS keyring
+EXP_CONFIG_DIR, EXP_STATE_DIR, EXP_CACHE_DIR   instead of the XDG directories
+EXP_PAGER, PAGER  the pager (less \-FRX by default)     NO_COLOR, FORCE_COLOR   colors
+EXP_TIMEOUT       seconds per request (30)    EXP_COMPLETION_TTL   seconds completion keeps names (120)
+.fi
+.SH EXIT STATUS
+.nf
+0 success, 1 failure (grep: nothing found), 2 usage, 3 not found, 4 not signed in or not allowed,
+5 network or server error, 6 not supported by the site's contract, 7 conflict, 130 interrupted.
+.fi
+.SH WHAT A SITE OFFERS
+.nf
+Reading uses the content REST API (/api/content/v1), which every site with the API has.
+Writing (create, edit, publish, discard, upload, mv, rm, hide, reveal) uses the GraphQL mutations of the same
+contract (/api/graphql): the site must have GraphQL on and allow mutations, and the credential must be allowed to
+write (an API key with the scope graphql:write). `exp capabilities` shows what a site offers.
+When the kernel adds write operations to the REST contract (G1), `exp capabilities` lists them. A command that no
+contract offers (cp) says so and exits 6; nothing is emulated.
+.fi
+.SH FILES
+.TP
+\fI$XDG_CONFIG_HOME/exponentialcms/config.json\fR
+profiles, aliases, named locations, the prompt
+.TP
+\fI$XDG_STATE_HOME/exponentialcms/\fR
+the current location per profile, the shell history
+.TP
+\fI$XDG_CACHE_HOME/exponentialcms/\fR
+content names and classes for completion
+.SH SEE ALSO
+https://github.com/se7enxweb/exponentialcms-cli

@@ -36,7 +36,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff==0.8.4", "mypy==1.13.0"]
+dev = ["pytest>=8", "ruff==0.11.13", "mypy==1.13.0"]
 
 [project.scripts]
 exp = "exponentialcms_cli.cli:main"

@@ -29,11 +29,15 @@ capture() { # capture LINE: the candidates zsh offers for LINE<Tab>, "value -- d
 check() {
   if [[ "$3" == *"$2"* ]]; then print "PASS $1"; else print "FAIL $1\n  expected: [$2]\n  actual:   [$3]"; fails+=1; fi
 }
-check commands "ls -- list the content below a location" "$(capture 'exp l')"
-check options "--sort -- sort by" "$(capture 'exp ls --so')"
+check commands "ls -- ls" "$(capture 'exp l')"
+check "command descriptions" "-- list the content below a location" "$(capture 'exp l')"
+check options "--sort -- --sort" "$(capture 'exp ls --so')"
+check "option descriptions" "-- sort by" "$(capture 'exp ls --so')"
 check "option values" "name" "$(capture 'exp ls --sort na')"
-check content "recipes/ -- Recipes (ng_category)" "$(capture 'exp cat /rec')"
-check "content item" "power-up-smoothie -- Power-up Smoothie (ng_recipe)" "$(capture 'exp cat /recipes/po')"
+check content "recipes/ -- recipes/" "$(capture 'exp cat /rec')"
+check "content descriptions" "-- Recipes (ng_category)" "$(capture 'exp cat /rec')"
+check "content item" "power-up-smoothie -- power-up-smoothie" "$(capture 'exp cat /recipes/po')"
+check "content item description" "-- Power-up Smoothie (ng_recipe)" "$(capture 'exp cat /recipes/po')"
 check profiles "mock" "$(capture 'exp site use m')"
 eval "$(exp init zsh --no-completion)"
 expcd /blog

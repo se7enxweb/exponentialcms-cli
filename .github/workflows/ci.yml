@@ -20,7 +20,9 @@ jobs:
       - run: pip install -e '.[dev]'
       - run: ruff check src tests scripts
       - run: ruff format --check src tests scripts
+        if: always()
       - run: mypy
+        if: always()
       - name: The version is the same in VERSION and the package
         run: test "$(cat VERSION)" = "$(python -c 'import exponentialcms_cli as m; print(m.__version__)')"
 
@@ -29,10 +31,12 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        python: ["3.9", "3.13"]
+        python: ["3.10", "3.13"]
         include:
-          - os: ubuntu-latest
-            python: "3.11"
+          - os: macos-latest
+            python: "3.9"
+          - os: windows-latest
+            python: "3.9"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -43,6 +47,15 @@ jobs:
       - name: zsh and fish for the script checks (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get install -y -qq zsh fish >/dev/null
+      - run: pytest -q
+
+  # Python 3.9 on Linux (the hosted Ubuntu image no longer carries it)
+  test-py39-linux:
+    runs-on: ubuntu-latest
+    container: python:3.9-slim
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q -e '.[dev]'
       - run: pytest -q
 
   # The completion scripts, run for real by each shell against the stand-in site.
@@ -119,42 +132,40 @@ jobs:
             docs/commands/
             man/exp.1
 
+  # A zipapp is built on each platform it is for (the dependencies differ), then run there with the oldest and
+  # the newest Python.
   zipapp:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install build==1.2.2 && python -m build --wheel
-      - run: python scripts/build_zipapp.py dist/*.whl zipapps
-      - uses: actions/upload-artifact@v4
-        with:
-          name: zipapps
-          path: zipapps/
-
-  zipapp-run:
-    needs: zipapp
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {os: ubuntu-latest, file: exp-linux-x86_64.pyz, python: "3.9"}
-          - {os: ubuntu-latest, file: exp-linux-x86_64.pyz, python: "3.13"}
-          - {os: ubuntu-24.04-arm, file: exp-linux-aarch64.pyz, python: "3.12"}
-          - {os: macos-latest, file: exp-macos-arm64.pyz, python: "3.11"}
-          - {os: macos-13, file: exp-macos-x86_64.pyz, python: "3.12"}
-          - {os: windows-latest, file: exp-windows-amd64.pyz, python: "3.10"}
+          - {os: ubuntu-latest, name: linux-x86_64}
+          - {os: ubuntu-24.04-arm, name: linux-aarch64}
+          - {os: macos-latest, name: macos-arm64}
+          - {os: macos-15-intel, name: macos-x86_64}
+          - {os: windows-latest, name: windows-amd64}
     runs-on: ${{ matrix.os }}
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: zipapps
+          python-version: |
+            3.10
+            3.13
       - shell: bash
         run: |
-          python ${{ matrix.file }} --version
-          python ${{ matrix.file }} completion bash | head -2
-          python ${{ matrix.file }} --no-pager help | head -5
+          pip install build==1.2.2 && python -m build --wheel
+          python scripts/build_zipapp.py dist/*.whl zipapps ${{ matrix.name }}
+      - name: Runs on the oldest and the newest Python of the runner
+        shell: bash
+        run: |
+          for py in python3.10 python3.13; do
+            command -v $py >/dev/null || py=python
+            $py zipapps/exp-${{ matrix.name }}.pyz --version
+          done
+          python zipapps/exp-${{ matrix.name }}.pyz completion zsh | head -2
+          python zipapps/exp-${{ matrix.name }}.pyz --no-pager help | head -3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zipapp-${{ matrix.name }}
+          path: zipapps/

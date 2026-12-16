@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import sys
 
 import pytest
 
@@ -14,11 +15,14 @@ from conftest import run
                                          ("fish", ["fish", "--no-execute"])])
 def test_completion_scripts_parse(site, tmp_path, shell, check):
     code, script, _ = run("completion", shell)
+    if shell == "bash" and sys.platform == "win32":
+        pytest.skip("Git Bash: the bash tests run on Linux and macOS")
     assert code == 0 and "__complete" in script
     if shutil.which(check[0]) is None:
         pytest.skip(f"{check[0]} is not installed")
     path = tmp_path / f"exp.{shell}"
-    path.write_text(script)
+    with open(path, "w", newline="\n") as handle:
+        handle.write(script)
     subprocess.run([*check, str(path)], check=True)
 
 

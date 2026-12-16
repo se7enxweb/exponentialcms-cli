@@ -29,6 +29,13 @@ class NotFound(CLIError):
         super().__init__(message, NOT_FOUND, hint)
 
 
+class CredentialRefused(CLIError):
+    """The site refused the credential itself (401), as opposed to refusing an action (403)."""
+
+    def __init__(self, message: str, hint: str | None = None) -> None:
+        super().__init__(message, AUTH, hint)
+
+
 class Unsupported(CLIError):
     """The operation is not in the contract this site serves. Never emulated."""
 
