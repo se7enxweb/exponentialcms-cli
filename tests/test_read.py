@@ -132,7 +132,7 @@ def test_colors(site, monkeypatch):
 
 def test_tree(site):
     _, out, _ = run("tree", "-L", "3", "/")
-    assert "├── recipes/" in out and "sunset" in out
+    assert "├── recipes\n" in out and "└── sunset" in out and "4 containers, 6 items" in out
     _, out, _ = run("tree", "--json", "-L", "1", "/")
     assert [c["path"] for c in json.loads(out)["children"]] == ["/recipes", "/blog", "/media", "/about"]
 
