@@ -258,7 +258,10 @@ register(
 
 
 def _chdir(ctx: Ctx, item: JSON) -> None:
-    ctx.state.set_cwd({"id": item_id(item), "path": ctx.nav.path_of(item)})
+    previous = None
+    if ctx.state.cwd is None:  # the first cd starts at the root, which `cd -` goes back to
+        previous = {"id": ctx.nav.root_id(), "path": "/"}
+    ctx.state.set_cwd({"id": item_id(item), "path": ctx.nav.path_of(item)}, previous)
     ctx.state.save()
 
 

@@ -59,6 +59,11 @@ def test_ls_recursive(site):
     assert "/media/images:" in out and "sunset" in out
 
 
+def test_first_cd_minus_goes_back_to_the_root(site):
+    run("cd", "/recipes")
+    assert run("cd", "-")[1].strip() == "/"
+
+
 def test_cd_pwd_and_relative(site):
     assert run("cd", "/recipes")[0] == 0
     assert run("pwd")[1].strip() == "/recipes"

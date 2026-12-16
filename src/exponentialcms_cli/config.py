@@ -192,8 +192,8 @@ class State:
         value = self.data.get("stack")
         return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
 
-    def set_cwd(self, loc: Dict[str, Any]) -> None:
-        current = self.cwd
+    def set_cwd(self, loc: Dict[str, Any], previous: Optional[Dict[str, Any]] = None) -> None:
+        current = self.cwd or previous
         if current and current.get("id") != loc.get("id"):
             self.data["oldpwd"] = current
         self.data["cwd"] = {"id": loc["id"], "path": loc["path"]}
