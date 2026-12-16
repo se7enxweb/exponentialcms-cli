@@ -67,7 +67,7 @@ class Site:
         self.client = ApiClient(conf)
         self.client.user_agent = USER_AGENT
         if profile.siteaccess:
-            self.client.set_default_header("X-Siteaccess", profile.siteaccess)
+            self.client.set_default_header("X-Siteaccess", profile.siteaccess)  # type: ignore[no-untyped-call]
         self.content = ContentApi(self.client)
         self.classes_api = ClassesApi(self.client)
         self.contract = ContractApi(self.client)
@@ -287,6 +287,7 @@ class Site:
 
         ``files`` are (variable path, file name, bytes, MIME type), sent as the GraphQL multipart request.
         """
+        body: Any = None
         for attempt in (1, 2):
             headers = self.headers()
             try:
@@ -299,12 +300,12 @@ class Site:
                     for i, (_p, name, data, mime) in enumerate(files):
                         params.append((str(i), (name, data, mime)))
                     headers["Content-Type"] = "multipart/form-data"
-                    resp = self.client.rest_client.request(
+                    resp = self.client.rest_client.request(  # type: ignore[no-untyped-call]
                         "POST", self.graphql_url(), headers=headers, post_params=params, _request_timeout=self.timeout
                     )
                 else:
                     headers["Content-Type"] = "application/json"
-                    resp = self.client.rest_client.request(
+                    resp = self.client.rest_client.request(  # type: ignore[no-untyped-call]
                         "POST",
                         self.graphql_url(),
                         headers=headers,
@@ -313,7 +314,7 @@ class Site:
                     )
             except urllib3.exceptions.HTTPError as exc:
                 raise CLIError(f"cannot reach {self.profile.url}: {exc}", NETWORK) from exc
-            raw = resp.read()
+            raw: bytes = bytes(resp.read() or b"")
             if resp.status == 401 and attempt == 1 and self._refresh():
                 continue
             body = self._decode(resp.status, raw, resp.getheader("Content-Type", "") or "")

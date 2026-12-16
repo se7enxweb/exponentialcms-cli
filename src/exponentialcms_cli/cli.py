@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import shlex
 import sys
-from typing import List, NoReturn, Optional, Sequence
+from typing import Any, Dict, List, NoReturn, Optional, Sequence
 
 from exponentialcms_cli import __version__
 from exponentialcms_cli.context import Ctx
@@ -19,7 +19,7 @@ class _Parser(argparse.ArgumentParser):
 
 
 def _add_opt(parser: argparse.ArgumentParser, opt: Opt, suppress: bool = False) -> None:
-    kwargs: dict = {"help": opt.help}
+    kwargs: Dict[str, Any] = {"help": opt.help}
     if opt.dest:
         kwargs["dest"] = opt.dest
     if opt.action == "count":
@@ -54,7 +54,7 @@ def _epilog(cmd: Command) -> Optional[str]:
     return "\n".join(lines)
 
 
-def _add_command(subparsers: argparse._SubParsersAction, cmd: Command, prog: str) -> None:
+def _add_command(subparsers: argparse._SubParsersAction[argparse.ArgumentParser], cmd: Command, prog: str) -> None:
     parser = subparsers.add_parser(
         cmd.name,
         aliases=cmd.aliases,
@@ -69,7 +69,7 @@ def _add_command(subparsers: argparse._SubParsersAction, cmd: Command, prog: str
     for opt in cmd.opts:
         _add_opt(parser, opt)
     for arg in cmd.args:
-        kwargs: dict = {"help": arg.help}
+        kwargs: Dict[str, Any] = {"help": arg.help}
         if arg.nargs:
             kwargs["nargs"] = arg.nargs
         if arg.choices:

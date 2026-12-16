@@ -427,7 +427,7 @@ def render_fields(ctx: Ctx, item: JSON, wanted: List[str], raw: bool) -> str:
     if raw and len(keys) == 1:
         value = fields[keys[0]]
         if isinstance(value, dict) and isinstance(value.get("html"), str):
-            return value["html"] + "\n"
+            return str(value["html"]) + "\n"
         if isinstance(value, (dict, list)):
             return json.dumps(value, ensure_ascii=False) + "\n"
         return ("" if value is None else str(value)) + "\n"

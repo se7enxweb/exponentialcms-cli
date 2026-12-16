@@ -152,7 +152,8 @@ def pad(text: str, width: int, right: bool = False) -> str:
 
 def table(rows: Sequence[Sequence[str]], header: Optional[Sequence[str]] = None, right: Sequence[int] = ()) -> str:
     """Columns separated by two spaces; the last column is never padded."""
-    all_rows: List[Sequence[str]] = ([list(header)] if header else []) + [list(r) for r in rows]
+    all_rows: List[Sequence[str]] = [list(header)] if header else []
+    all_rows += [list(r) for r in rows]
     if not all_rows:
         return ""
     cols = max(len(r) for r in all_rows)

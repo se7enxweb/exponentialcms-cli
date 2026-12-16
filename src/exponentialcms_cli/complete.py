@@ -108,8 +108,8 @@ def complete_words(ctx: Ctx, words: List[str], cword: int, extra: Optional[Dict[
                 name, _, value = current.partition("=")
                 opt = _opt_for(name, opts)
                 if opt and opt.takes_value:
-                    found = values_for(ctx, opt.complete, opt.choices, value, cmd, positionals)
-                    return [Candidate(f"{name}={c.value}", c.description, c.tag, c.nospace) for c in found]
+                    offered = values_for(ctx, opt.complete, opt.choices, value, cmd, positionals)
+                    return [Candidate(f"{name}={c.value}", c.description, c.tag, c.nospace) for c in offered]
                 return []
             return option_candidates(opts, current)
         if cmd is None:
