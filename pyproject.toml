@@ -1,0 +1,88 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "exponentialcms-cli"
+dynamic = ["version"]
+description = "The content tree of an Exponential site as a shell: exp ls, cd, cat, find, grep, an interactive shell with live completion, and completion for bash, zsh and fish."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT OR LGPL-2.1-or-later OR GPL-2.0-or-later"
+license-files = ["LICENSE-MIT", "LICENSE-LGPL-2.1-or-later", "LICENSE-GPL-2.0-or-later", "LICENSING.md"]
+authors = [{ name = "7x (se7enx.com)" }]
+keywords = ["exponential", "cms", "cli", "shell", "content", "headless", "completion", "zsh", "bash", "fish"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: System Administrators",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Internet :: WWW/HTTP :: Dynamic Content :: Content Management System",
+  "Topic :: System :: Shells",
+  "Typing :: Typed",
+]
+dependencies = [
+  "exponentialcms-client>=0.0.1,<0.1",
+  "prompt_toolkit>=3.0.36,<4",
+  "keyring>=23.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff==0.8.4", "mypy==1.13.0"]
+
+[project.scripts]
+exp = "exponentialcms_cli.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/se7enxweb/exponentialcms-cli"
+Documentation = "https://github.com/se7enxweb/exponentialcms-cli/tree/main/docs"
+Issues = "https://github.com/se7enxweb/exponentialcms-cli/issues"
+Changelog = "https://github.com/se7enxweb/exponentialcms-cli/blob/main/CHANGELOG.md"
+
+[tool.hatch.version]
+path = "src/exponentialcms_cli/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/exponentialcms_cli"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "shell-tests", "docs", "man", "scripts", "packaging", "README.md", "CHANGELOG.md", "VERSION",
+           "LICENSE-*", "LICENSES", "LICENSING.md", "REUSE.toml"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "A", "C4", "SIM", "RUF"]
+ignore = ["UP006", "UP007", "UP035", "UP045", "SIM105", "RUF001", "RUF012", "B904", "A001", "A002", "SIM108", "SIM102"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["N802", "B011"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.9"
+strict = true
+mypy_path = "src"
+packages = ["exponentialcms_cli"]
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["keyring", "keyring.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

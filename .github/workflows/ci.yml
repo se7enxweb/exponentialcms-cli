@@ -1,0 +1,160 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e '.[dev]'
+      - run: ruff check src tests scripts
+      - run: ruff format --check src tests scripts
+      - run: mypy
+      - name: The version is the same in VERSION and the package
+        run: test "$(cat VERSION)" = "$(python -c 'import exponentialcms_cli as m; print(m.__version__)')"
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.9", "3.13"]
+        include:
+          - os: ubuntu-latest
+            python: "3.11"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e '.[dev]'
+      - name: zsh and fish for the script checks (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get install -y -qq zsh fish >/dev/null
+      - run: pytest -q
+
+  # The completion scripts, run for real by each shell against the stand-in site.
+  shells:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: bash 3.2
+            image: bash:3.2
+            setup: apk add -q python3 py3-pip
+            run: bash shell-tests/test_bash.sh
+          - name: bash 5
+            image: bash:5
+            setup: apk add -q python3 py3-pip
+            run: bash shell-tests/test_bash.sh
+          - name: zsh
+            image: python:3.12-alpine
+            setup: apk add -q zsh
+            run: sh shell-tests/run-zsh.sh
+          - name: fish
+            image: python:3.12-alpine
+            setup: apk add -q fish
+            run: sh shell-tests/run-fish.sh
+          - name: dash
+            image: python:3.12-alpine
+            setup: apk add -q dash
+            run: dash shell-tests/test_sh.sh
+          - name: busybox sh
+            image: python:3.12-alpine
+            setup: "true"
+            run: sh shell-tests/test_sh.sh
+    name: shell ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build==1.2.2 && python -m build --wheel
+      - run: docker run --rm -v "$PWD:/src" -w /src ${{ matrix.image }} sh -c '${{ matrix.setup }} && ${{ matrix.run }}'
+
+  # macOS: the system's own bash 3.2 and zsh
+  shells-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build==1.2.2 && python -m build --wheel
+      - run: /bin/bash --version | head -1
+      - run: /bin/bash shell-tests/test_bash.sh
+      - run: EXP_TEST_PORT=18766 /bin/sh shell-tests/run-zsh.sh
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: docs/commands and man/exp.1 are generated from the command table
+        run: python scripts/gen_docs.py --check || { echo "::error::run python scripts/gen_docs.py and commit"; exit 1; }
+      - name: The generated files, to commit
+        if: failure()
+        run: python scripts/gen_docs.py
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: generated-docs
+          path: |
+            docs/commands/
+            man/exp.1
+
+  zipapp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build==1.2.2 && python -m build --wheel
+      - run: python scripts/build_zipapp.py dist/*.whl zipapps
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zipapps
+          path: zipapps/
+
+  zipapp-run:
+    needs: zipapp
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, file: exp-linux-x86_64.pyz, python: "3.9"}
+          - {os: ubuntu-latest, file: exp-linux-x86_64.pyz, python: "3.13"}
+          - {os: ubuntu-24.04-arm, file: exp-linux-aarch64.pyz, python: "3.12"}
+          - {os: macos-latest, file: exp-macos-arm64.pyz, python: "3.11"}
+          - {os: macos-13, file: exp-macos-x86_64.pyz, python: "3.12"}
+          - {os: windows-latest, file: exp-windows-amd64.pyz, python: "3.10"}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: zipapps
+      - shell: bash
+        run: |
+          python ${{ matrix.file }} --version
+          python ${{ matrix.file }} completion bash | head -2
+          python ${{ matrix.file }} --no-pager help | head -5

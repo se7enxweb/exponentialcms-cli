@@ -1,0 +1,120 @@
+name: Release
+
+# A tag v<version> on main whose version is the one in VERSION becomes a GitHub release (wheel, sdist, zipapps,
+# Homebrew formula) and a PyPI release by trusted publishing. A published version is never changed or replaced; a
+# fix is the next version (the last position counts on: 0.1.9, 0.1.10). A run that stopped part way is started
+# again by hand for the same tag: every step skips what is already published.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'The existing tag v<version> to release'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - name: The tag being released
+        run: echo "TAG=${{ github.event.inputs.tag || github.ref_name }}" >> "$GITHUB_ENV"
+      - name: The tag is on main and names the version of VERSION and of the package
+        run: |
+          version=$(cat VERSION)
+          test "$TAG" = "v$version" || { echo "::error::the tag $TAG is not v$version"; exit 1; }
+          grep -q "__version__ = \"$version\"" src/exponentialcms_cli/__init__.py || { echo "::error::__version__ is not $version"; exit 1; }
+          grep -q "^## $version\$" CHANGELOG.md || { echo "::error::CHANGELOG.md has no section $version"; exit 1; }
+          git fetch --quiet origin main
+          git merge-base --is-ancestor "$(git rev-parse HEAD)" origin/main || { echo "::error::the tag is not on main"; exit 1; }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build==1.2.2 twine==6.0.1
+      - run: python -m build
+      - run: twine check dist/*
+      - run: python scripts/build_zipapp.py dist/*.whl dist
+      - run: python scripts/homebrew_formula.py dist/*.tar.gz dist/*.whl > dist/exponentialcms-cli.rb
+      - run: cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  check:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, file: exp-linux-x86_64.pyz}
+          - {os: macos-latest, file: exp-macos-arm64.pyz}
+          - {os: windows-latest, file: exp-windows-amd64.pyz}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+      - shell: bash
+        run: |
+          python ${{ matrix.file }} --version
+          pip install exponentialcms_cli-*.whl
+          exp --version
+
+  github-release:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: GitHub release (never one that exists already)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 && { echo "the release $TAG exists; it is never changed"; exit 0; }
+          notes=$(awk "/^## $(cat VERSION)\$/{f=1;next} /^## /{f=0} f" CHANGELOG.md)
+          gh release create "$TAG" --title "$TAG" --notes "$notes" dist/*
+
+  pypi:
+    needs: check
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/exponentialcms-cli/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Only the wheel and the sdist go to PyPI; never a version that is there already
+        id: there
+        run: |
+          mkdir pypi && mv dist/*.whl dist/*.tar.gz pypi/
+          version=$(ls pypi/*.whl | sed 's/.*exponentialcms_cli-\([^-]*\)-.*/\1/')
+          if curl -fsS "https://pypi.org/pypi/exponentialcms-cli/$version/json" >/dev/null 2>&1; then
+            echo "exponentialcms-cli $version is on PyPI already"; echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        if: steps.there.outputs.skip != '1'
+        with:
+          packages-dir: pypi/

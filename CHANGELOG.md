@@ -1,0 +1,11 @@
+# Changelog
+
+## 0.1.0
+
+Added: `exp`, the content tree of an Exponential site as a file system, on the exponentialcms-client package.
+Added: Reading: ls, cd, pwd, cat, show, tree, find, grep, resolve, open, classes, export (JSON, NDJSON, CSV, Markdown), with `--json`/`--ndjson` everywhere, colors that follow NO_COLOR and pipes, a pager and fixed exit codes.
+Added: Writing through the kernel's GraphQL mutations: create, edit (with $EDITOR), publish, discard, upload, mv, rm, hide, reveal. cp and the OAuth device flow are marked as not supported yet (exit 6).
+Added: Profiles in the XDG directories, credentials in the OS keyring or a 0600 file, API keys and OAuth 2 with PKCE through a loopback redirect.
+Added: `exp shell`, the interactive shell on prompt_toolkit: fuzzy completion of commands, options and live content, history with search and suggestions, highlighting, content globs with `**`, brace expansion, variables, aliases, history expansion, chains, pipes into the OS shell, the location stack, named locations and a configurable prompt.
+Added: `exp completion bash|zsh|fish` (bash 3.2 and later, a zsh compsys function with groups and descriptions, fish) and `exp init bash|zsh|fish|sh` with expcd and a prompt segment.
+Added: The manual page and a page per command generated from the command table, a single-file zipapp per platform, and a Homebrew formula with each release.

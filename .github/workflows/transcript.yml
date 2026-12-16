@@ -1,0 +1,43 @@
+name: Transcript
+
+# exp against the public demo site, read only: what the README shows, produced by a real run. Few requests on
+# purpose (the demo's request shield limits bursts).
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install .
+      - name: Transcript
+        env:
+          EXP_NO_KEYRING: "1"
+          COLUMNS: "100"
+        run: |
+          set -o pipefail
+          {
+            echo '$ exp site add demo https://demo.exponential.earth --use'
+            exp site add demo https://demo.exponential.earth --use
+            echo; echo '$ exp ls -l /recipes'; exp ls -l /recipes
+            echo; echo '$ exp cat -f title -f body /recipes/power-up-smoothie'; exp cat -f title -f body /recipes/power-up-smoothie
+            echo; echo '$ exp resolve /recipes/power-up-smoothie'; exp resolve /recipes/power-up-smoothie
+            echo; echo '$ exp grep smoothie'; exp grep smoothie
+            echo; echo '$ exp ls --json /recipes | jq -r ".[].name"'; exp ls --json /recipes | jq -r '.[].name'
+            echo; echo '$ exp __complete --shell zsh -- cat /recipes/po'; exp __complete --shell zsh -- cat /recipes/po
+            echo; echo '$ exp shell   (the lines below were typed into it)'
+            printf '%s\n' 'cd /recipes' 'ls | head -n 3' 'cat power-up-smoothie -f title' 'cd -' 'pwd' 'hash -d rec=/recipes' 'cd ~rec && pwd' 'ls -d /{recipes,video}' | exp shell
+          } 2>&1 | tee transcript.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transcript
+          path: transcript.txt
