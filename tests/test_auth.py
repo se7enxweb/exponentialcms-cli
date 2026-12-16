@@ -55,8 +55,9 @@ def test_oauth_loopback(site, monkeypatch):
 def test_oauth_refresh_after_401(site):
     from exponentialcms_cli import secrets
 
-    secrets.put("mock", {"type": "oauth", "access_token": "expired", "refresh_token": "oauth-refresh",
-                         "client_id": "exp-cli"})
+    secrets.put(
+        "mock", {"type": "oauth", "access_token": "expired", "refresh_token": "oauth-refresh", "client_id": "exp-cli"}
+    )
     code, out, err = run("ls", "/")
     assert code == 0, err
     assert secrets.get("mock")["access_token"] == "oauth-access-2"

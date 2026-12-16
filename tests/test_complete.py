@@ -5,7 +5,7 @@ from conftest import lines, run
 
 def values(*words: str, shell: str = "plain") -> list:
     _, out, _ = run("__complete", "--shell", shell, "--", *words)
-    return [line.split("\t")[0] for line in lines(out)] if shell != "zsh" else [l.split("\t") for l in lines(out)]
+    return [line.split("\t")[0] for line in lines(out)] if shell != "zsh" else [row.split("\t") for row in lines(out)]
 
 
 def test_commands_and_options(site):

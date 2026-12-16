@@ -333,7 +333,9 @@ def _brace_options(inner: str) -> Optional[List[str]]:
     return parts if len(parts) > 1 else None
 
 
-def expand_words(words: List[Word], glob: Callable[[str], List[str]], glob_positions: Callable[[int], bool]) -> List[str]:
+def expand_words(
+    words: List[Word], glob: Callable[[str], List[str]], glob_positions: Callable[[int], bool]
+) -> List[str]:
     """Brace expansion, then content globs for the words ``glob_positions`` says are paths."""
     out: List[str] = []
     for index, word in enumerate(words):

@@ -47,8 +47,11 @@ def command_md(cmd: Command, prefix: str = "", level: int = 1) -> str:
     if cmd.opts:
         out += ["| Option | |", "|---|---|"] + [opt_row(o) for o in cmd.opts] + [""]
     if cmd.writes:
-        out += ["Changes content: needs a sign-in allowed to write (an API key with `graphql:write`). "
-                "See [capabilities](../capabilities.md).", ""]
+        out += [
+            "Changes content: needs a sign-in allowed to write (an API key with `graphql:write`). "
+            "See [capabilities](../capabilities.md).",
+            "",
+        ]
     if cmd.examples:
         out += ["Examples:", "", "```sh"]
         for line, what in cmd.examples:
@@ -62,8 +65,16 @@ def command_md(cmd: Command, prefix: str = "", level: int = 1) -> str:
 def files() -> Dict[Path, str]:
     parser()
     out: Dict[Path, str] = {}
-    index = ["# Commands", "", "Generated from the command table by `scripts/gen_docs.py`; `exp help COMMAND` shows "
-             "the same.", "", "Options of every command:", "", "| Option | |", "|---|---|"]
+    index = [
+        "# Commands",
+        "",
+        "Generated from the command table by `scripts/gen_docs.py`; `exp help COMMAND` shows the same.",
+        "",
+        "Options of every command:",
+        "",
+        "| Option | |",
+        "|---|---|",
+    ]
     index += [opt_row(o) for o in GLOBAL_OPTS] + [""]
     for group, title in GROUPS.items():
         cmds = [c for c in visible_commands() if c.group == group]

@@ -25,8 +25,10 @@ def store(profile: str, classes: List[Dict[str, Any]]) -> None:
         str(c.get("identifier")): {
             "name": c.get("name"),
             "container": bool(c.get("container")),
-            "fields": [{"identifier": f.get("identifier"), "name": f.get("name"), "datatype": f.get("datatype")}
-                       for f in c.get("fields") or []],  # fmt: skip
+            "fields": [
+                {"identifier": f.get("identifier"), "name": f.get("name"), "datatype": f.get("datatype")}
+                for f in c.get("fields") or []
+            ],  # fmt: skip
         }
         for c in classes
     }

@@ -64,16 +64,18 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "A", "C4", "SIM", "RUF"]
-ignore = ["UP006", "UP007", "UP035", "UP045", "SIM105", "RUF001", "RUF012", "B904", "A001", "A002", "SIM108", "SIM102"]
+ignore = ["N818", "SIM115", "RUF005", "UP006", "UP007", "UP035", "UP045", "SIM105", "RUF001", "RUF012", "B904", "A001", "A002", "SIM108", "SIM102"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["N802", "B011"]
+"tests/mockserver.py" = ["E501"]
+"src/exponentialcms_cli/shellscripts.py" = ["E501"]  # the shell scripts are kept as the shells read them
 
 [tool.ruff.format]
 quote-style = "double"
 
 [tool.mypy]
-python_version = "3.9"
+python_version = "3.10"  # the code runs on 3.9; pydantic, which mypy reads, does not parse as 3.9
 strict = true
 mypy_path = "src"
 packages = ["exponentialcms_cli"]

@@ -11,8 +11,9 @@ import pytest
 from conftest import run
 
 
-@pytest.mark.parametrize("shell,check", [("bash", ["bash", "-n"]), ("zsh", ["zsh", "-n"]),
-                                         ("fish", ["fish", "--no-execute"])])
+@pytest.mark.parametrize(
+    "shell,check", [("bash", ["bash", "-n"]), ("zsh", ["zsh", "-n"]), ("fish", ["fish", "--no-execute"])]
+)
 def test_completion_scripts_parse(site, tmp_path, shell, check):
     code, script, _ = run("completion", shell)
     if shell == "bash" and sys.platform == "win32":

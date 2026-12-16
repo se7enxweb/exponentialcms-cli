@@ -232,8 +232,14 @@ register(
             Opt(("-t",), "newest modified first"),
             Opt(("-r", "--reverse"), "reverse the order"),
             Opt(("--sort",), "sort by", "KEY", "choice", choices=tuple(SORTS)),
-            Opt(("-c", "--class"), "only this class (repeat for more)", "CLASS", "class", dest="classes",
-                action="append"),
+            Opt(
+                ("-c", "--class"),
+                "only this class (repeat for more)",
+                "CLASS",
+                "class",
+                dest="classes",
+                action="append",
+            ),
             Opt(("--limit",), "at most this many per location", "N", type=int),
             *JSON_OPTS,
         ],
@@ -429,7 +435,9 @@ def render_fields(ctx: Ctx, item: JSON, wanted: List[str], raw: bool) -> str:
     for key in keys:
         value = fields[key]
         if raw:
-            text = value["html"] if isinstance(value, dict) and "html" in value else json.dumps(value, ensure_ascii=False)
+            text = (
+                value["html"] if isinstance(value, dict) and "html" in value else json.dumps(value, ensure_ascii=False)
+            )
         else:
             text = field_text(value, out, width - 2)
         label = out.style(key, "bold", "cyan")
@@ -524,6 +532,7 @@ def cmd_tree(ctx: Ctx, ns: argparse.Namespace) -> int:
     start = ctx.nav.resolve(ns.path)
     out = ctx.out
     if ns.json:
+
         def build(item: JSON, depth: int) -> JSON:
             node = {"id": item_id(item), "path": ctx.nav.path_of(item), "name": item.get("name"),
                     "class": item.get("classIdentifier")}  # fmt: skip
@@ -573,8 +582,14 @@ register(
             Opt(("-a", "--all"), "also hidden locations"),
             Opt(("-n", "--names"), "show each title"),
             Opt(("-i", "--ids"), "show each @id"),
-            Opt(("-c", "--class"), "only this class (containers are kept to reach it)", "CLASS", "class",
-                dest="classes", action="append"),
+            Opt(
+                ("-c", "--class"),
+                "only this class (containers are kept to reach it)",
+                "CLASS",
+                "class",
+                dest="classes",
+                action="append",
+            ),
             Opt(("--json",), "the tree as nested JSON"),
         ],
         examples=[("exp tree -L 3 /recipes", ""), ("exp tree --json -L 2 / | jq .", "")],
@@ -675,12 +690,19 @@ register(
         "content",
         args=[Arg("path", "where to start (default: the current location)", "container", "?")],
         opts=[
-            Opt(("-c", "--class"), "of this class (repeat for more)", "CLASS", "class", dest="classes",
-                action="append"),
+            Opt(
+                ("-c", "--class"), "of this class (repeat for more)", "CLASS", "class", dest="classes", action="append"
+            ),
             Opt(("--name",), "the slug matches this glob (repeat: any)", "GLOB", action="append"),
             Opt(("--title",), "the title matches this glob, case ignored", "GLOB", action="append"),
-            Opt(("--field",), "a field test: name=value, name!=value, name~regex, name? (repeat: all)", "TEST",
-                "field", dest="field_filters", action="append"),
+            Opt(
+                ("--field",),
+                "a field test: name=value, name!=value, name~regex, name? (repeat: all)",
+                "TEST",
+                "field",
+                dest="field_filters",
+                action="append",
+            ),
             Opt(("--published-after",), "published at or after (2026-01-31, 7d, 12h)", "WHEN"),
             Opt(("--published-before",), "published before", "WHEN"),
             Opt(("--modified-after", "--newer"), "modified at or after", "WHEN"),
@@ -738,8 +760,14 @@ register(
             Arg("path", "only below this location", "container", "?"),
         ],
         opts=[
-            Opt(("-c", "--class"), "only this class (repeat for more)", "CLASS", "class", dest="classes",
-                action="append"),
+            Opt(
+                ("-c", "--class"),
+                "only this class (repeat for more)",
+                "CLASS",
+                "class",
+                dest="classes",
+                action="append",
+            ),
             Opt(("-l", "--files-with-matches"), "only the paths", dest="files_only"),
             Opt(("--limit",), "at most this many (default 50)", "N", type=int, default=50),
             *JSON_OPTS,
@@ -1009,13 +1037,25 @@ register(
         "content",
         args=[Arg("path", "the location (default: the current one)", "path", "?")],
         opts=[
-            Opt(("-F", "--format"), "json (default), ndjson, csv, md", "FORMAT", "choice",
-                choices=("json", "ndjson", "csv", "md"), default="json"),
+            Opt(
+                ("-F", "--format"),
+                "json (default), ndjson, csv, md",
+                "FORMAT",
+                "choice",
+                choices=("json", "ndjson", "csv", "md"),
+                default="json",
+            ),
             Opt(("-R", "--recursive"), "the location and everything below it"),
             Opt(("--below",), "only what is directly below the location"),
             Opt(("--maxdepth",), "with -R: at most this deep (default 10)", "N", type=int, default=10),
-            Opt(("-c", "--class"), "only this class (repeat for more)", "CLASS", "class", dest="classes",
-                action="append"),
+            Opt(
+                ("-c", "--class"),
+                "only this class (repeat for more)",
+                "CLASS",
+                "class",
+                dest="classes",
+                action="append",
+            ),
             Opt(("--fields",), "csv/md: these fields, comma separated (default: all)", "LIST", "field"),
             Opt(("-o", "--output"), "write to this file instead of standard output", "FILE", "file"),
         ],

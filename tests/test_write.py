@@ -12,14 +12,17 @@ def test_writes_need_sign_in(site):
 
 def test_create(signed_in):
     _, state = signed_in
-    code, out, _ = run("create", "/blog", "article", "-f", "title=Hello", "-f", "body=<p>x</p>", "--html", "body",
-                       "--draft")
+    code, out, _ = run(
+        "create", "/blog", "article", "-f", "title=Hello", "-f", "body=<p>x</p>", "--html", "body", "--draft"
+    )
     assert code == 0 and "DRAFT" in out
     m = state.mutations[-1]
     assert m["name"] == "createContent"
     assert m["variables"]["parent"] == 20 and m["variables"]["publish"] is False
-    assert m["variables"]["fields"] == [{"identifier": "title", "value": "Hello"},
-                                        {"identifier": "body", "value": "<p>x</p>", "format": "HTML"}]
+    assert m["variables"]["fields"] == [
+        {"identifier": "title", "value": "Hello"},
+        {"identifier": "body", "value": "<p>x</p>", "format": "HTML"},
+    ]
 
 
 def test_create_field_from_file_and_errors(signed_in, tmp_path):
@@ -47,8 +50,9 @@ def test_edit_publish_discard(signed_in):
 def test_edit_in_editor(signed_in, tmp_path, monkeypatch):
     _, state = signed_in
     script = tmp_path / "ed.py"
-    script.write_text("import sys\np=sys.argv[1]\ns=open(p).read().replace('title: About us','title: About')\n"
-                      "open(p,'w').write(s)\n")
+    script.write_text(
+        "import sys\np=sys.argv[1]\ns=open(p).read().replace('title: About us','title: About')\nopen(p,'w').write(s)\n"
+    )
     import sys
 
     monkeypatch.setenv("EDITOR", f'"{sys.executable}" "{script}"')
@@ -63,8 +67,11 @@ def test_edit_in_editor(signed_in, tmp_path, monkeypatch):
 def test_editor_document_round_trip():
     from exponentialcms_cli.commands_write import from_document, to_document
 
-    item = {"name": "N", "classIdentifier": "a", "fields": {"title": "T", "body": {"html": "<p>a</p>\n<p>b</p>"},
-                                                           "n": 3, "img": {"url": "x"}}}
+    item = {
+        "name": "N",
+        "classIdentifier": "a",
+        "fields": {"title": "T", "body": {"html": "<p>a</p>\n<p>b</p>"}, "n": 3, "img": {"url": "x"}},
+    }
     doc = to_document(item, "/x", "publish")
     parsed = from_document(doc)
     assert parsed["title"] == ("T", None) and parsed["body"] == ("<p>a</p>\n<p>b</p>", "HTML")

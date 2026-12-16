@@ -22,7 +22,7 @@ from urllib.parse import parse_qs, urlencode, urlparse
 TOKEN = "expk_testtesttest_0123456789012345678901234567890123456789"
 HTML_BODY = (
     "<h3>Ingredients</h3><ul><li>Spinach</li><li>Oranges</li></ul>"
-    "<p>Blend <strong>well</strong>, see <a href=\"https://example.com/x\">the source</a>.</p>"
+    '<p>Blend <strong>well</strong>, see <a href="https://example.com/x">the source</a>.</p>'
     "<table><tr><th>Item</th><th>Grams</th></tr><tr><td>Spinach</td><td>85</td></tr></table>"
 )
 
@@ -46,8 +46,16 @@ def _item(loc_id: int, content_id: int, parent: int, alias: str, cls: str, name:
         "mainLocationId": loc_id,
         "url": f"http://site.test/{alias}",
         "location": {
-            "id": loc_id, "remoteId": f"n{loc_id}", "parentId": parent, "contentId": content_id, "depth": depth,
-            "pathString": "", "priority": priority, "hidden": hidden, "invisible": hidden, "urlAlias": alias,
+            "id": loc_id,
+            "remoteId": f"n{loc_id}",
+            "parentId": parent,
+            "contentId": content_id,
+            "depth": depth,
+            "pathString": "",
+            "priority": priority,
+            "hidden": hidden,
+            "invisible": hidden,
+            "urlAlias": alias,
             "href": f"http://site.test/api/content/v1/locations/{loc_id}",
             "childrenHref": f"http://site.test/api/content/v1/locations/{loc_id}/children",
         },  # fmt: skip
@@ -141,7 +149,7 @@ class State:
 class Handler(BaseHTTPRequestHandler):
     state: State
 
-    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+    def log_message(self, format: str, *args: Any) -> None:
         pass
 
     def _json(self, status: int, body: Any, headers: Optional[Dict[str, str]] = None) -> None:
@@ -162,7 +170,7 @@ class Handler(BaseHTTPRequestHandler):
         auth = self.headers.get("Authorization", "")
         return auth.startswith("Bearer ") and auth[7:] in self.state.access_tokens
 
-    def do_GET(self) -> None:  # noqa: N802
+    def do_GET(self) -> None:
         url = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(url.query).items()}
         self.state.requests.append(("GET", self.path))
@@ -263,7 +271,7 @@ class Handler(BaseHTTPRequestHandler):
         self._json(200, {"items": page, "total": len(items), "limit": limit, "offset": offset, "nextCursor": nxt,
                          "links": {"self": "", "next": None, "prev": None}})  # fmt: skip
 
-    def do_POST(self) -> None:  # noqa: N802
+    def do_POST(self) -> None:
         url = urlparse(self.path)
         length = int(self.headers.get("Content-Length", "0"))
         raw = self.rfile.read(length)

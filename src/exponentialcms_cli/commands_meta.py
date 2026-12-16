@@ -150,12 +150,29 @@ register(
                 examples=[("exp site add demo https://demo.exponential.earth --use", "")],
                 func=cmd_site_add,
             ),
-            Command("use", "use this profile from now on", "site", args=[Arg("name", "the profile", "profile")],
-                    func=cmd_site_use),  # fmt: skip
-            Command("list", "list the profiles (* the one in use)", "site", aliases=["ls"],
-                    opts=[Opt(("--json",), "as JSON")], func=cmd_site_list),  # fmt: skip
-            Command("remove", "remove a profile and its credential", "site", aliases=["rm"],
-                    args=[Arg("name", "the profile", "profile")], func=cmd_site_remove),  # fmt: skip
+            Command(
+                "use",
+                "use this profile from now on",
+                "site",
+                args=[Arg("name", "the profile", "profile")],
+                func=cmd_site_use,
+            ),  # fmt: skip
+            Command(
+                "list",
+                "list the profiles (* the one in use)",
+                "site",
+                aliases=["ls"],
+                opts=[Opt(("--json",), "as JSON")],
+                func=cmd_site_list,
+            ),  # fmt: skip
+            Command(
+                "remove",
+                "remove a profile and its credential",
+                "site",
+                aliases=["rm"],
+                args=[Arg("name", "the profile", "profile")],
+                func=cmd_site_remove,
+            ),  # fmt: skip
         ],
     )
 )
@@ -229,8 +246,10 @@ def cmd_auth_status(ctx: Ctx, ns: argparse.Namespace) -> int:
     if user.get("unknown"):
         ctx.out.line("user        (the site does not answer currentUser to this credential)")
     else:
-        ctx.out.line(f"user        {user.get('login') or user.get('name')}"
-                     f" ({'anonymous' if user.get('anonymous') else 'signed in by ' + str(user.get('signedInBy'))})")
+        ctx.out.line(
+            f"user        {user.get('login') or user.get('name')}"
+            f" ({'anonymous' if user.get('anonymous') else 'signed in by ' + str(user.get('signedInBy'))})"
+        )
     return 0 if not user.get("anonymous") else AUTH
 
 
@@ -254,14 +273,19 @@ register(
                 ],
                 examples=[
                     ("exp auth login", "asks for the key, keeps it in the keyring"),
-                    ("printf %s \"$KEY\" | exp auth login --api-key -", "from a secret store in a script"),
+                    ('printf %s "$KEY" | exp auth login --api-key -', "from a secret store in a script"),
                     ("exp auth login --oauth --client-id exp-cli --port 8765", ""),
                 ],
                 func=cmd_auth_login,
             ),
             Command("logout", "forget the credential of the profile", "site", func=cmd_auth_logout),
-            Command("status", "who the profile signs in as (exit 4 when anonymous)", "site",
-                    opts=[Opt(("--json",), "as JSON")], func=cmd_auth_status),  # fmt: skip
+            Command(
+                "status",
+                "who the profile signs in as (exit 4 when anonymous)",
+                "site",
+                opts=[Opt(("--json",), "as JSON")],
+                func=cmd_auth_status,
+            ),  # fmt: skip
         ],
     )
 )
@@ -327,7 +351,7 @@ def cmd_capabilities(ctx: Ctx, ns: argparse.Namespace) -> int:
         "read": True,
         "graphql": caps.graphql,
         "signedIn": signed_in,
-        "write": {name: ("graphql" if caps.graphql else None) for name in writes},
+        "write": dict.fromkeys(writes, "graphql" if caps.graphql else None),
         "restWriteOperations": sorted(caps.rest_writes),
         "unsupported": {"cp": "no contract has a copy operation", "auth login --device": "kernel G2"},
     }
@@ -336,7 +360,7 @@ def cmd_capabilities(ctx: Ctx, ns: argparse.Namespace) -> int:
         return 0
     out = ctx.out
     out.line(f"read      {out.style('yes', 'green')} (content REST API)")
-    out.line(f"write     " + (out.style("GraphQL mutations", "green") if caps.graphql else out.style("no", "red"))
+    out.line("write     " + (out.style("GraphQL mutations", "green") if caps.graphql else out.style("no", "red"))
              + ("" if signed_in else out.style("  (sign in first: exp auth login)", "yellow")))  # fmt: skip
     out.line(f"commands  {', '.join(writes)}")
     out.line("REST writes (G1) " + (", ".join(sorted(caps.rest_writes)) or "none in this site's contract yet"))
@@ -456,11 +480,17 @@ register(
         "completion",
         "print the completion script of a shell",
         "shell",
-        args=[Arg("shell", "bash (3.2 and later), zsh, fish; sh has no completion (see exp init sh)", "choice",
-                  choices=("bash", "zsh", "fish"))],  # fmt: skip
+        args=[
+            Arg(
+                "shell",
+                "bash (3.2 and later), zsh, fish; sh has no completion (see exp init sh)",
+                "choice",
+                choices=("bash", "zsh", "fish"),
+            )
+        ],  # fmt: skip
         examples=[
             ("exp completion bash > ~/.local/share/bash-completion/completions/exp", ""),
-            ("exp completion zsh > \"${fpath[1]}/_exp\"", ""),
+            ('exp completion zsh > "${fpath[1]}/_exp"', ""),
             ("exp completion fish > ~/.config/fish/completions/exp.fish", ""),
         ],
         func=cmd_completion,
@@ -471,8 +501,14 @@ register(
         "init",
         "print shell helpers for eval: expcd, a prompt segment, completion, optional keys",
         "shell",
-        args=[Arg("shell", "bash, zsh, fish or sh (POSIX: dash, ksh, busybox)", "choice",
-                  choices=("bash", "zsh", "fish", "sh"))],  # fmt: skip
+        args=[
+            Arg(
+                "shell",
+                "bash, zsh, fish or sh (POSIX: dash, ksh, busybox)",
+                "choice",
+                choices=("bash", "zsh", "fish", "sh"),
+            )
+        ],  # fmt: skip
         opts=[
             Opt(("--no-completion",), "leave completion out"),
             Opt(("--keys",), "bind Alt-E (insert a content path chosen in a list) where the shell can"),

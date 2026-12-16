@@ -2,7 +2,8 @@
 """Write the Homebrew formula for a release: the sdist attached to the GitHub release, and every dependency as a
 resource from its PyPI sdist (resolved for macOS on Python 3.13).
 
-    python scripts/homebrew_formula.py dist/exponentialcms_cli-0.1.0.tar.gz dist/exponentialcms_cli-0.1.0-py3-none-any.whl > exponentialcms-cli.rb
+    python scripts/homebrew_formula.py dist/exponentialcms_cli-0.1.0.tar.gz \\
+        dist/exponentialcms_cli-0.1.0-py3-none-any.whl > exponentialcms-cli.rb
 """
 
 from __future__ import annotations

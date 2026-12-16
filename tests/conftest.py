@@ -11,9 +11,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from mockserver import TOKEN, State, serve  # noqa: E402
-
-from exponentialcms_cli import cli  # noqa: E402
+from exponentialcms_cli import cli
+from mockserver import TOKEN, State, serve
 
 Result = Tuple[int, str, str]
 

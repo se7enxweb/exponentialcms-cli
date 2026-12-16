@@ -314,10 +314,18 @@ register(
         "write",
         args=[Arg("path", "the content", "path")],
         opts=[
-            Opt(("--version",), "the draft's version number (as `create --draft`/`edit --draft` print it)", "N",
-                type=int),
-            Opt(("--expected",), "refuse (exit 7) when another version than this one was published meanwhile", "N",
-                type=int),
+            Opt(
+                ("--version",),
+                "the draft's version number (as `create --draft`/`edit --draft` print it)",
+                "N",
+                type=int,
+            ),
+            Opt(
+                ("--expected",),
+                "refuse (exit 7) when another version than this one was published meanwhile",
+                "N",
+                type=int,
+            ),
             Opt(("--json",), "write the mutation's answer as JSON"),
         ],
         examples=[("exp publish /about --version 7", ""), ("exp publish /about --version 7 --expected 6", "")],
@@ -331,8 +339,10 @@ register(
         "delete a draft version (the site must allow draft editing)",
         "write",
         args=[Arg("path", "the content", "path")],
-        opts=[Opt(("--version",), "the draft's version number", "N", type=int),
-              Opt(("--json",), "write the mutation's answer as JSON")],  # fmt: skip
+        opts=[
+            Opt(("--version",), "the draft's version number", "N", type=int),
+            Opt(("--json",), "write the mutation's answer as JSON"),
+        ],  # fmt: skip
         func=cmd_discard,
         writes=True,
     )
@@ -396,8 +406,9 @@ register(
             Opt(("--name",), "its name (default: the file name)", "NAME"),
             Opt(("--alt",), "the alternative text of the image", "TEXT"),
             Opt(("--class",), "the content class (default: image)", "CLASS", "class", dest="class_identifier"),
-            Opt(("--field",), "the file field of that class (default: image)", "FIELD", "field",
-                dest="field_identifier"),
+            Opt(
+                ("--field",), "the file field of that class (default: image)", "FIELD", "field", dest="field_identifier"
+            ),
             Opt(("--from-url",), "FILE is an address the site fetches itself (UploadFromUrlHostList)"),
             Opt(("--draft",), "do not publish it"),
             Opt(("--json",), "write the mutation's answer as JSON"),

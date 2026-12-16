@@ -214,9 +214,7 @@ class _Renderer(HTMLParser):
         self.blank()
         self.lines.append(top)
         for i, row in enumerate(rows):
-            wrapped = [
-                wrap(self.out, row[c] if c < len(row) else [], widths[c]) or [""] for c in range(cols)
-            ]
+            wrapped = [wrap(self.out, row[c] if c < len(row) else [], widths[c]) or [""] for c in range(cols)]
             height = max(len(w) for w in wrapped)
             for h in range(height):
                 cells = [pad(wrapped[c][h] if h < len(wrapped[c]) else "", widths[c]) for c in range(cols)]

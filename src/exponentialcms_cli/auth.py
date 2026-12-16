@@ -67,8 +67,11 @@ def _credential(body: Dict[str, Any], client_id: str) -> Dict[str, Any]:
 def refresh(site: Site, cred: Dict[str, Any]) -> Dict[str, Any]:
     body = _post_token(
         site.profile.url,
-        {"grant_type": "refresh_token", "refresh_token": str(cred["refresh_token"]),
-         "client_id": str(cred.get("client_id") or site.profile.client_id or "")},  # fmt: skip
+        {
+            "grant_type": "refresh_token",
+            "refresh_token": str(cred["refresh_token"]),
+            "client_id": str(cred.get("client_id") or site.profile.client_id or ""),
+        },  # fmt: skip
         site.profile.insecure,
     )
     new = _credential(body, str(cred.get("client_id") or ""))
@@ -94,7 +97,7 @@ class _Catcher(http.server.BaseHTTPRequestHandler):
         text = "Signed in. You can close this tab and go back to the terminal." if ok else "Sign-in failed."
         self.wfile.write(f"<!doctype html><title>exp</title><p>{text}</p>".encode())
 
-    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+    def log_message(self, format: str, *args: Any) -> None:
         pass
 
 
@@ -135,4 +138,3 @@ def oauth_loopback(site_url: str, client_id: str, port: int = 0, open_browser: b
     body = _post_token(site_url, {"grant_type": "authorization_code", "client_id": client_id, "code": result["code"],
                                   "redirect_uri": redirect, "code_verifier": verifier}, insecure)  # fmt: skip
     return _credential(body, client_id)
-

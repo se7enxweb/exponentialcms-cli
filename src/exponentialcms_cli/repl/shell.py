@@ -105,7 +105,7 @@ class Shell:
         return self.status
 
     def variables(self) -> Dict[str, str]:
-        out = {k: v for k, v in os.environ.items()}
+        out = dict(os.environ)
         out.update(self.ctx.variables)
         out["?"] = str(self.status)
         return out
@@ -332,7 +332,10 @@ class Shell:
             "u": ("class:user", "%u"),
             "?": ("class:status", str(self.status)),
             "#": ("class:sign", "#" if os.environ.get("EXP_PROMPT_ROOT") else ">"),
-            "h": ("class:site", re.sub(r"^https?://", "", self.ctx.profile.url) if self.site_name() != "(no site)" else ""),
+            "h": (
+                "class:site",
+                re.sub(r"^https?://", "", self.ctx.profile.url) if self.site_name() != "(no site)" else "",
+            ),
             "%": ("", "%"),
         }
         parts: List[Tuple[str, str]] = []
@@ -491,7 +494,10 @@ def highlight(shell: Shell, line: str) -> List[Tuple[str, str]]:
     out: List[Tuple[str, str]] = []
     expect_command = True
     in_shell_part = False
-    for m in re.finditer(r"""(\s+)|(&&|\|\||;|\||>>|>)|('(?:[^']*)'?|"(?:\\.|[^"\\])*"?)|(\$\{?[A-Za-z_?][A-Za-z0-9_]*\}?)|([^\s;|&>'"$]+|.)""", line):  # noqa: E501
+    for m in re.finditer(
+        r"""(\s+)|(&&|\|\||;|\||>>|>)|('(?:[^']*)'?|"(?:\\.|[^"\\])*"?)|(\$\{?[A-Za-z_?][A-Za-z0-9_]*\}?)|([^\s;|&>'"$]+|.)""",
+        line,
+    ):
         space, op, string, var, word = m.groups()
         if in_shell_part:
             out.append(("class:shellpart", m.group(0)))

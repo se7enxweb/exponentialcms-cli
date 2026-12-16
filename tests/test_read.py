@@ -140,7 +140,9 @@ def test_tree(site):
 def test_find(site):
     _, out, _ = run("find", "/", "-c", "ng_recipe")
     assert lines(out) == ["/recipes/overnight-oatmeal", "/recipes/power-up-smoothie"] or set(lines(out)) == {
-        "/recipes/overnight-oatmeal", "/recipes/power-up-smoothie"}
+        "/recipes/overnight-oatmeal",
+        "/recipes/power-up-smoothie",
+    }
     _, out, _ = run("find", "/", "--name", "*sun*")
     assert lines(out) == ["/media/images/sunset"]
     _, out, _ = run("find", "/", "--newer", "2026-11-01")
@@ -196,7 +198,7 @@ def test_export(site, tmp_path):
     assert run("export", "-R", "-c", "ng_recipe", "-F", "csv", "-o", str(target), "/recipes")[0] == 0
     rows = list(csv.DictReader(io.StringIO(target.read_text(encoding="utf-8"))))
     assert {r["name"] for r in rows} == {"Power-up Smoothie", "Overnight Oatmeal"}
-    assert "Spinach" in [r for r in rows if r["name"] == "Power-up Smoothie"][0]["body"]
+    assert "Spinach" in next(r for r in rows if r["name"] == "Power-up Smoothie")["body"]
     _, out, _ = run("export", "-F", "md", "/recipes/power-up-smoothie")
     assert "# Power-up Smoothie" in out and "- Spinach" in out and "[the source](https://example.com/x)" in out
     _, out, _ = run("export", "-R", "-F", "ndjson", "/media")

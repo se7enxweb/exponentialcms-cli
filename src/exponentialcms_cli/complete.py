@@ -167,7 +167,9 @@ def values_for(ctx: Ctx, kind: Optional[str], choices: Sequence[str], current: s
     if kind == "field":
         return field_candidates(ctx, current, cmd, positionals)
     if kind == "profile":
-        return [Candidate(n, p.url, "profiles") for n, p in sorted(ctx.config.profiles.items()) if n.startswith(current)]
+        return [
+            Candidate(n, p.url, "profiles") for n, p in sorted(ctx.config.profiles.items()) if n.startswith(current)
+        ]
     if kind == "bookmark":
         marks = ctx.config.bookmarks.get(_profile_name(ctx) or "", {})
         return [Candidate(n, p, "named") for n, p in sorted(marks.items()) if n.startswith(current)]
@@ -177,7 +179,9 @@ def values_for(ctx: Ctx, kind: Optional[str], choices: Sequence[str], current: s
         from exponentialcms_cli.commands_meta import TOPICS
 
         out = [Candidate(t, "topic", "topics") for t in TOPICS if t.startswith(current)]
-        return out + [Candidate(c.name, c.help, "commands") for c in COMMANDS if not c.hidden and c.name.startswith(current)]
+        return out + [
+            Candidate(c.name, c.help, "commands") for c in COMMANDS if not c.hidden and c.name.startswith(current)
+        ]
     if kind == "language":
         return language_candidates(ctx, current)
     if kind == "file":
@@ -358,7 +362,7 @@ def format_candidates(candidates: List[Candidate], shell: str, strip: str = "") 
             value = c.bare if c.bare is not None else c.value
             lines.append(f"{c.tag}\t{value}\t{desc}\t{1 if c.nospace else 0}")
         elif shell == "bash":
-            value = c.value[len(strip):] if strip and c.value.startswith(strip) else c.value
+            value = c.value[len(strip) :] if strip and c.value.startswith(strip) else c.value
             lines.append(_bash_escape(value) + ("" if c.nospace else " "))
         else:
             lines.append(f"{c.value}\t{desc}" if desc else c.value)

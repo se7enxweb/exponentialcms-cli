@@ -54,14 +54,17 @@ def manpage() -> str:
     out = [
         f'.TH EXP 1 "" "exponentialcms-cli {__version__}" "User Commands"\n',
         ".SH NAME\nexp \\- the content tree of an Exponential site as a shell\n",
-        ".SH SYNOPSIS\n\\fBexp\\fR [\\fB\\-P\\fR \\fIPROFILE\\fR] \\fICOMMAND\\fR [\\fIoptions\\fR] [\\fIargs\\fR]\n.br\n"
+        ".SH SYNOPSIS\n\\fBexp\\fR [\\fB\\-P\\fR \\fIPROFILE\\fR] \\fICOMMAND\\fR "
+        "[\\fIoptions\\fR] [\\fIargs\\fR]\n.br\n"
         "\\fBexp shell\\fR\n.br\n\\fBpython \\-m exponentialcms_cli\\fR ...\n",
-        ".SH DESCRIPTION\n" + _esc(
+        ".SH DESCRIPTION\n"
+        + _esc(
             "exp reads the content of an Exponential site through its content REST API and treats the content tree "
             "like a file system: ls, cd, cat, tree, find, grep. It changes content through the GraphQL mutations "
             "of the same contract. `exp shell` is an interactive shell with completion of live content names; "
             "`exp completion` and `exp init` bring the same completion and helpers to bash, zsh, fish and sh."
-        ) + "\n",
+        )
+        + "\n",
         ".SH GLOBAL OPTIONS\n",
     ]
     out.extend(_opt(o) for o in GLOBAL_OPTS)
@@ -73,9 +76,11 @@ def manpage() -> str:
     for name, title in (("paths", "PATHS"), ("globs", "GLOBS"), ("environment", "ENVIRONMENT"),
                         ("exit-codes", "EXIT STATUS"), ("capabilities", "WHAT A SITE OFFERS")):  # fmt: skip
         out.append(f".SH {title}\n.nf\n{_esc(TOPICS[name])}.fi\n")
-    out.append(".SH FILES\n.TP\n\\fI$XDG_CONFIG_HOME/exponentialcms/config.json\\fR\nprofiles, aliases, named "
-               "locations, the prompt\n.TP\n\\fI$XDG_STATE_HOME/exponentialcms/\\fR\nthe current location per "
-               "profile, the shell history\n.TP\n\\fI$XDG_CACHE_HOME/exponentialcms/\\fR\ncontent names and "
-               "classes for completion\n")
+    out.append(
+        ".SH FILES\n.TP\n\\fI$XDG_CONFIG_HOME/exponentialcms/config.json\\fR\nprofiles, aliases, named "
+        "locations, the prompt\n.TP\n\\fI$XDG_STATE_HOME/exponentialcms/\\fR\nthe current location per "
+        "profile, the shell history\n.TP\n\\fI$XDG_CACHE_HOME/exponentialcms/\\fR\ncontent names and "
+        "classes for completion\n"
+    )
     out.append(".SH SEE ALSO\nhttps://github.com/se7enxweb/exponentialcms-cli\n")
     return "".join(out)

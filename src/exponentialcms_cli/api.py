@@ -146,7 +146,9 @@ class Site:
             return body
         detail = ""
         if isinstance(body, dict):
-            detail = str(body.get("detail") or body.get("title") or body.get("error_description") or body.get("error") or "")
+            detail = str(
+                body.get("detail") or body.get("title") or body.get("error_description") or body.get("error") or ""
+            )
         detail = detail or f"HTTP {status}"
         if status == 404:
             raise NotFound(detail)
@@ -281,7 +283,10 @@ class Site:
         variables: Optional[JSON] = None,
         files: Optional[List[Tuple[str, str, bytes, str]]] = None,
     ) -> JSON:
-        """Run a GraphQL document; ``files`` are (variable path, file name, bytes, MIME type) as in the multipart spec."""
+        """Run a GraphQL document.
+
+        ``files`` are (variable path, file name, bytes, MIME type), sent as the GraphQL multipart request.
+        """
         for attempt in (1, 2):
             headers = self.headers()
             try:
@@ -338,4 +343,3 @@ class Site:
                 return {"anonymous": not self.signed_in, "login": None, "unknown": True}
             raise
         return dict(data.get("currentUser") or {})
-
