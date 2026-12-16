@@ -54,7 +54,7 @@ def _epilog(cmd: Command) -> Optional[str]:
     return "\n".join(lines)
 
 
-def _add_command(subparsers: argparse._SubParsersAction[argparse.ArgumentParser], cmd: Command, prog: str) -> None:
+def _add_command(subparsers: argparse._SubParsersAction[_Parser], cmd: Command, prog: str) -> None:
     parser = subparsers.add_parser(
         cmd.name,
         aliases=cmd.aliases,

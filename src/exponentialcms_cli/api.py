@@ -297,8 +297,8 @@ class Site:
                         ("operations", json.dumps({"query": query, "variables": variables or {}})),
                         ("map", json.dumps(file_map)),
                     ]
-                    for i, (_p, name, data, mime) in enumerate(files):
-                        params.append((str(i), (name, data, mime)))
+                    for i, (_p, name, blob, mime) in enumerate(files):
+                        params.append((str(i), (name, blob, mime)))
                     headers["Content-Type"] = "multipart/form-data"
                     resp = self.client.rest_client.request(  # type: ignore[no-untyped-call]
                         "POST", self.graphql_url(), headers=headers, post_params=params, _request_timeout=self.timeout
