@@ -203,7 +203,7 @@ class Site:
         return dict(self._call(self.content.get_content_by_remote_id_without_preload_content, remote_id))
 
     def resolve(self, path: str) -> JSON:
-        data = self._call(self.content.resolve_path_without_preload_content, url_alias=path or "/")
+        data = self._call(self.content.resolve_path_without_preload_content, url_alias=path or "/", path=path or "/")
         loc = data.get("location") or {}
         if isinstance(loc.get("id"), int):
             self._loc_cache.setdefault(loc["id"], data)

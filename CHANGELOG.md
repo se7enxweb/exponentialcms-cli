@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+Updated: `resolve` (and every command that takes an address) sends the address as both `urlAlias` and `path`. 0.2.0 sent only `urlAlias`, which installations on a kernel before the 6.0.15 contract do not know: they answered "path is required", so `exp ls /recipes` failed against them (the demo site among them). The kernel takes `urlAlias` when both are sent, so new installations read the same address.
+
 ## 0.2.0
 
 Updated: `exp` needs exponentialcms-client 0.0.2 or later, the Python client generated from the kernel's extended contract (schema 50720e4973cc).
