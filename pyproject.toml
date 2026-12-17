@@ -30,7 +30,7 @@ classifiers = [
   "Typing :: Typed",
 ]
 dependencies = [
-  "exponentialcms-client>=0.0.1,<0.1",
+  "exponentialcms-client>=0.0.2,<0.1",
   "prompt_toolkit>=3.0.36,<4",
   "keyring>=23.0",
 ]
