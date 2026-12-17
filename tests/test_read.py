@@ -214,7 +214,7 @@ def test_info_version_capabilities(site):
     _, out, _ = run("info")
     assert "6.0.15mock" in out and "anonymous" in out
     _, out, _ = run("version", "--json")
-    assert json.loads(out)["exp"] == "0.2.0"
+    assert json.loads(out)["exp"] == "0.2.1"
     _, out, _ = run("capabilities", "--json")
     data = json.loads(out)
     assert data["graphql"] is True and data["write"]["create"] == "graphql"
