@@ -127,7 +127,7 @@ operation exists) and `auth login --device` (the device flow is not offered yet)
 
 ```console
 $ exp shell
-exp 0.1.0 shell on demo. Tab completes; `help shell` explains; Ctrl-D leaves.
+exp 0.2.0 shell on demo. Tab completes; `help shell` explains; Ctrl-D leaves.
 demo:/ > cd /rec<Tab>                     -> cd /recipes/
 demo:/recipes > cat pow<Tab>              -> power-up-smoothie   Power-up Smoothie (ng_recipe)
 demo:/recipes > ls | sort | head -n 2     the part after | runs in your OS shell
@@ -226,7 +226,7 @@ The same contract, generated for other platforms. The contract itself is describ
 
 ## Versions
 
-The first version is 0.1.0 (`VERSION`). A version is a tag `v<version>` on `main`. A published version is never
+The first version was 0.1.0; the current one is in `VERSION`. A version is a tag `v<version>` on `main`. A published version is never
 changed or replaced: a fix is the next version.
 
 ## Licensing

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+Updated: `exp` needs exponentialcms-client 0.0.2 or later, the Python client generated from the kernel's extended contract (schema 50720e4973cc).
+Updated: `resolve` (and every command that takes an address) sends it as `urlAlias`, which `GET /resolve` takes now; `path` is deprecated. The mock server of the tests reads either.
+
 ## 0.1.0
 
 Added: `exp`, the content tree of an Exponential site as a file system, on the exponentialcms-client package.

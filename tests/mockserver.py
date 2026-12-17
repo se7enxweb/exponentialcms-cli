@@ -195,10 +195,11 @@ class Handler(BaseHTTPRequestHandler):
                              "url": "http://site.test/api/graphql", "schemaHash": "gql000000000"}})  # fmt: skip
             return
         if path == api + "/resolve":
-            alias = q.get("path", "").strip("/")
+            # urlAlias, as the kernel takes it; path is its deprecated name
+            alias = (q.get("urlAlias") or q.get("path") or "").strip("/")
             item = self.state.by_alias(alias)
             if item is None:
-                self._problem(404, f"No location at {q.get('path')}.")
+                self._problem(404, f"No location at /{alias}.")
             else:
                 self._json(200, item)
             return
